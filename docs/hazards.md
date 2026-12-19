@@ -23,18 +23,17 @@ Guard: bind to `127.0.0.1`; middleware rejects requests whose `Host` is not
 `127.0.0.1:<port>` or `localhost:<port>`, and rejects mutating requests whose `Origin` is not
 the same.
 
-## H3 — Order rejected or account flagged because of jurisdiction (Prediction)
+## H3 — Order rejected by the venue because of jurisdiction (Lesson, 2026-12-20)
 
-The CLOB judges the connection's location. A VPN exit in a close-only country (the user's VPN
-showed `AR`) makes opening orders fail even when the user's real country is API-open.
-Geoblock's `blocked` flag is a website rule, so trusting it would wrongly disable trading from
-IE, JP, NL or KR (external-facts F1, F3). Routing around a restriction (VPN, proxy, remote host)
-breaches Polymarket's terms and is out of scope.
+The CLOB judges the connection's location. Geoblock's `blocked` flag is a website rule (F1, F3).
+The app previously gated by the API jurisdiction table and `fetchClosedOnlyMode`; on 2026-12-20
+the user asked for app-side gating to be removed so both sides are always offered from any
+country. The CLOB remains the final authority: a restricted connection can still get a venue
+refusal (`VENUE_*`) at placement time.
 
-Guard: before every order the server computes the trading mode from the API jurisdiction table
-and `fetchClosedOnlyMode` (`src/lib/jurisdiction.ts`). In close-only mode the ticket only allows
-SELL of shares already held, capped at the held size, and tells the user which country was
-detected so a VPN mismatch is obvious.
+Guard: `src/lib/jurisdiction.ts` always returns `OPEN`; `validate.ts` keeps the mode checks as
+dead-code safety but nothing sets a restrictive mode; `place.ts` does not fetch access status;
+the ticket offers BUY and SELL unconditionally. The venue refusal is surfaced to the user.
 
 ## H4 — Wrong trading identifier (Prediction)
 

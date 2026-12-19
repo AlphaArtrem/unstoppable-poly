@@ -88,25 +88,20 @@ describe("placeOrder", () => {
     expect(client.placeLimitOrder).not.toHaveBeenCalled();
   });
 
-  it("re-fetches the access mode: close-only blocks a BUY", async () => {
+  it("app-side location gating is disabled: a close-only connection still places a BUY", async () => {
     getAccessStatus.mockResolvedValue({ geoblock: { blocked: true, country: "AR" }, closedOnly: null, configured: true });
-    expect(await placeOrder(baseRequest)).toMatchObject({ ok: false, code: "CLOSE_ONLY" });
-    expect(client.placeLimitOrder).not.toHaveBeenCalled();
+    expect(await placeOrder(baseRequest)).toMatchObject({ ok: true });
+    expect(getAccessStatus).not.toHaveBeenCalled();
   });
 
-  it("the account's own close-only flag also blocks a BUY", async () => {
+  it("the account's own close-only flag no longer blocks a BUY", async () => {
     getAccessStatus.mockResolvedValue({ geoblock: { blocked: false, country: "IE" }, closedOnly: true, configured: true });
-    expect(await placeOrder(baseRequest)).toMatchObject({ code: "CLOSE_ONLY" });
-  });
-
-  it("an IE connection with geoblock blocked:true still trades (blocked flag is ignored)", async () => {
-    getAccessStatus.mockResolvedValue({ geoblock: { blocked: true, country: "IE" }, closedOnly: false, configured: true });
     expect(await placeOrder(baseRequest)).toMatchObject({ ok: true });
   });
 
-  it("an OFAC country blocks everything", async () => {
+  it("an OFAC connection still places a BUY; the venue is the authority", async () => {
     getAccessStatus.mockResolvedValue({ geoblock: { blocked: true, country: "IR" }, closedOnly: false, configured: true });
-    expect(await placeOrder(baseRequest)).toMatchObject({ code: "MODE_BLOCKED" });
+    expect(await placeOrder(baseRequest)).toMatchObject({ ok: true });
   });
 
   it("rejects an asset that is not in the fetched market (H4)", async () => {

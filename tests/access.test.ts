@@ -48,15 +48,15 @@ describe("getAccessStatus", () => {
 
 describe("badgeState", () => {
   const geo = { blocked: false };
-  it("maps states", () => {
+  it("maps states without jurisdiction gating", () => {
     expect(badgeState(null)).toBe("UNKNOWN");
     expect(badgeState({ geoblock: geo, closedOnly: false, configured: true })).toBe("OK");
-    expect(badgeState({ geoblock: { blocked: true }, closedOnly: true, configured: true })).toBe("CLOSE-ONLY");
-    // geoblock.blocked alone is a website flag: IE is website-blocked but API-open.
+    expect(badgeState({ geoblock: { blocked: true }, closedOnly: true, configured: true })).toBe("OK");
     expect(badgeState({ geoblock: { blocked: true, country: "IE" }, closedOnly: null, configured: false })).toBe("NOT CONFIGURED");
     expect(badgeState({ geoblock: { blocked: true, country: "IE" }, closedOnly: false, configured: true })).toBe("OK");
-    expect(badgeState({ geoblock: { blocked: true, country: "AR" }, closedOnly: null, configured: false })).toBe("CLOSE-ONLY");
-    expect(badgeState({ geoblock: { blocked: true, country: "IR" }, closedOnly: false, configured: true })).toBe("BLOCKED");
+    expect(badgeState({ geoblock: { blocked: true, country: "AR" }, closedOnly: null, configured: false })).toBe("NOT CONFIGURED");
+    expect(badgeState({ geoblock: { blocked: true, country: "IR" }, closedOnly: false, configured: true })).toBe("OK");
+    expect(badgeState({ geoblock: geo, closedOnly: null, configured: true })).toBe("UNKNOWN");
     expect(badgeState({ geoblock: geo, closedOnly: null, configured: false })).toBe("NOT CONFIGURED");
   });
 });

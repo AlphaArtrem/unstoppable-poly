@@ -9,8 +9,8 @@ import {
   fetchUserPnl,
   listAccountTrades,
   listActivity,
-  listOpenOrders,
   listPositions,
+  listWalletOpenOrders,
   type ListPositionsRequest,
 } from "@polymarket/client/actions";
 import type {
@@ -72,7 +72,10 @@ export function mapPosition(p: Position): PositionDto {
   };
 }
 
-export function mapOrder(o: OpenOrder): OrderDto {
+/** Structural subset shared by the SDK's `OpenOrder` and `WalletOpenOrder`. */
+type OrderRow = Pick<OpenOrder, "id" | "assetId" | "conditionId" | "outcome" | "side" | "price" | "originalSize" | "sizeMatched" | "createdAt" | "status"> & { expiresAt?: string | undefined };
+
+export function mapOrder(o: OrderRow): OrderDto {
   return {
     id: o.id,
     assetId: o.assetId,
@@ -241,9 +244,13 @@ export async function getActivity(cursor?: string): Promise<Page<ActivityDto>> {
   return toPage(page, mapActivity);
 }
 
+/**
+ * Uses the wallet-scoped endpoint: with @polymarket/client 0.18.0, `listOpenOrders` (CLOB /data/orders)
+ * throws UnexpectedResponseError whenever any order is open, because the API omits `associate_trades`.
+ */
 export async function getOpenOrders(cursor?: string): Promise<Page<OrderDto>> {
   const client = await getSecureClient();
-  const page = toPage(await pageAt(listOpenOrders(client), cursor), mapOrder);
+  const page = toPage(await pageAt(listWalletOpenOrders(client), cursor), mapOrder);
   return { ...page, items: await withMarketNames(page.items) };
 }
 

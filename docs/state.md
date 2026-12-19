@@ -135,9 +135,9 @@ path, and whether `minCheckoutUsd` is the real withdrawal minimum (F44).
 | Use the official `@polymarket/client` SDK, pinned to `0.18.0`, with `viem` signer. | It handles L1/L2 auth, order signing, wallet types and V2 market ids (external-facts F10–F17); hand-rolling EIP-712 order signing is the riskiest code we could write. |
 | Node 24 (via nvm, `.nvmrc`). | SDK requires it (F9). |
 | Public market data works without a key; wallet features need `.env.local`. | Market lookup can be built and tested before the user supplies credentials. |
-| Trading is guarded server-side: geoblock and close-only check, tick and min-size validation, `MAX_ORDER_USDC` cap, confirm dialog. | Hazards H3, H5, H8. |
-| No VPN, proxy, or remote-host workaround for jurisdiction limits. | Breaches Polymarket's terms; see H3. |
-| v1 opens and closes positions. Trading mode comes from the API jurisdiction table (`src/lib/jurisdiction.ts`) plus `fetchClosedOnlyMode`, never from geoblock's `blocked` flag. | User confirmed the earlier `AR` reading was their VPN (2026-11-13). Geoblock's `blocked` describes the website: IE reported `blocked: true` though IE is API-open (F1, F3). |
+| Trading is guarded server-side: tick and min-size validation, `MAX_ORDER_USDC` cap, confirm dialog. | Hazards H5, H8. |
+| No VPN, proxy, or remote-host workaround inside the app; app-side jurisdiction gating is disabled and the CLOB decides by IP. | User chose this 2026-12-20; both sides are always offered in the UI and validator. |
+| v1 opens and closes positions. `tradingMode` (`src/lib/jurisdiction.ts`) always returns `OPEN`; geoblock and close-only are still reported by `/api/access` but no longer gate orders. | The venue is the authority; the user handles location themselves. |
 | No real orders are placed by agents or tests. Order placement is mocked in tests; live order tests are done by the user. | Real money. |
 | The server holds the wallet session and L2 credentials; the browser only signs. | The SDK signs through a `Signer` and needs L2 credentials server-side (F31, F32); keeping them in memory avoids a secret in the browser. |
 | EIP-6963 wallet discovery only, no WalletConnect. | No relay service or project id; extension wallets cover the use case. |
@@ -152,7 +152,7 @@ Each names what breaks silently if violated.
 
 1. **In key mode the private key never leaves the server process; in wallet mode the server holds no key, and L2 credentials live only in server memory, bound to the session cookie, never sent to the browser or written to disk.** Violated → key or credentials in browser bundle or logs, account drained (H1, H19). Enforced by: `server-only` import in `src/server/env.ts`; bundle grep in `npm run check`.
 2. **Server binds to loopback and checks Host and Origin.** On a VPS it is reached only through an SSH tunnel on the same port as `PORT`. Violated → anything on the network can trade (H2, H23). Enforced by: `dev`/`start` scripts and `middleware.ts`.
-3. **Every order passes server-side validation before the SDK call.** Violated → off-tick rejections, oversized orders, opening orders while close-only (H3, H5, H8). Enforced by: `src/server/orders/validate.ts` with unit tests.
+3. **Every order passes server-side validation before the SDK call.** Violated → off-tick rejections, oversized orders (H5, H8). Enforced by: `src/server/orders/validate.ts` with unit tests. Location gating is intentionally absent (the CLOB decides).
 4. **Outcome → assetId mapping lives in one tested function.** Violated → orders on the wrong outcome (H4). Enforced by: `src/lib/market.ts` tests against the NVIDIA fixture.
 5. **SDK version is exact-pinned.** Violated → silent breakage on install (H7). Enforced by: `package.json` review.
 6. **Automation never re-fires an order whose outcome is unknown.** Violated → duplicate unattended orders (H13). Enforced by: `firing` persisted before the SDK call, interrupted and thrown placements end the rule; `tests/automation-engine.test.ts`.

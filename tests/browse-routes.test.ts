@@ -126,7 +126,7 @@ describe("GET /api/events", () => {
     expect(body.items.length).toBeGreaterThan(0);
   });
 
-  it.each(["sort=bogus", "tag=nope", `cursor=${"x".repeat(513)}`])("rejects %s with INVALID_QUERY before any SDK call", async (qs) => {
+  it.each(["sort=bogus", "tag=no%2Fpe", `cursor=${"x".repeat(513)}`])("rejects %s with INVALID_QUERY before any SDK call", async (qs) => {
     const res = await get(events, `/api/events?${qs}`);
     expect(res.status).toBe(400);
     expect(((await res.json()) as { error: { code: string } }).error.code).toBe("INVALID_QUERY");

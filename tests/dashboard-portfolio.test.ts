@@ -9,7 +9,7 @@ const paginator = () => ({ firstPage, from });
 const listPositions = vi.fn(paginator);
 const listAccountTrades = vi.fn(paginator);
 const listActivity = vi.fn(paginator);
-const listOpenOrders = vi.fn(paginator);
+const listWalletOpenOrders = vi.fn(paginator);
 const fetchPortfolioValue = vi.fn();
 const fetchUserPnl = vi.fn();
 const fetchPusdBalance = vi.fn();
@@ -18,7 +18,7 @@ vi.mock("@polymarket/client/actions", () => ({
   listPositions,
   listAccountTrades,
   listActivity,
-  listOpenOrders,
+  listWalletOpenOrders,
   fetchPortfolioValue,
   fetchUserPnl,
 }));

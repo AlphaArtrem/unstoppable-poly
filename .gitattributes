@@ -1,0 +1,2 @@
+# aw-memory: ledgers merge by record id (aw-memory merge-driver, set per clone)
+.aw/memory/*.jsonl merge=aw-ledger

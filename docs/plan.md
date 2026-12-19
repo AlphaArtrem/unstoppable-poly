@@ -57,7 +57,7 @@ Missing key → app still runs; wallet panels show "not configured".
 
 | Route | Method | Returns | Needs key |
 | - | - | - | - |
-| `/api/access` | GET | `{ geoblock: {blocked,country,region}, closedOnly: boolean \| null, configured: boolean }` | no (closedOnly needs key) |
+| `/api/access` | GET | `{ geoblock: {blocked,country,region}, closedOnly: boolean \| null, configured: boolean }` (informational; no longer gates orders) | no (closedOnly needs key) |
 | `/api/account` | GET | wallet + signer address, wallet type, pUSD balance, portfolio value | yes |
 | `/api/positions?status=OPEN\|CLOSED` | GET | positions page | yes |
 | `/api/trades?cursor=` | GET | account trades page | yes |

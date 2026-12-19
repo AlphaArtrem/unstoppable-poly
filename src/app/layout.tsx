@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
+import { CategoryBar } from "@/components/CategoryBar";
 import { AlertsRunner } from "@/components/alerts/AlertsRunner";
 import { ShortcutsProvider } from "@/components/shortcuts/ShortcutsProvider";
 import { Header } from "@/components/Header";
@@ -17,6 +19,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body>
         <WalletProvider mode={getAccountMode()}>
           <Header />
+          <Suspense fallback={null}>
+            <CategoryBar />
+          </Suspense>
           <AlertsRunner />
           <ShortcutsProvider />
           <main className="main" data-slot="main">{children}</main>

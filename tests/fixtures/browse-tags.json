@@ -1,42 +1,92 @@
 {
- "politics": {
-  "id": "2",
-  "label": "Politics",
-  "slug": "politics"
- },
- "crypto": {
-  "id": "21",
-  "label": "Crypto",
-  "slug": "crypto"
- },
- "tech": {
-  "id": "1401",
-  "label": "Tech",
-  "slug": "tech"
- },
- "ai": {
-  "id": "439",
-  "label": "AI",
-  "slug": "ai"
- },
- "economy": {
-  "id": "100328",
-  "label": "Economy",
-  "slug": "economy"
- },
- "world": {
-  "id": "101970",
-  "label": "World",
-  "slug": "world"
- },
- "pop-culture": {
-  "id": "596",
-  "label": "Culture",
-  "slug": "pop-culture"
- },
- "sports": {
-  "id": "1",
-  "label": "Sports",
-  "slug": "sports"
- }
+  "politics": {
+    "id": "2",
+    "label": "Politics",
+    "slug": "politics"
+  },
+  "crypto": {
+    "id": "21",
+    "label": "Crypto",
+    "slug": "crypto"
+  },
+  "tech": {
+    "id": "1401",
+    "label": "Tech",
+    "slug": "tech"
+  },
+  "ai": {
+    "id": "439",
+    "label": "AI",
+    "slug": "ai"
+  },
+  "economy": {
+    "id": "100328",
+    "label": "Economy",
+    "slug": "economy"
+  },
+  "world": {
+    "id": "101970",
+    "label": "World",
+    "slug": "world"
+  },
+  "pop-culture": {
+    "id": "596",
+    "label": "Culture",
+    "slug": "pop-culture"
+  },
+  "sports": {
+    "id": "1",
+    "label": "Sports",
+    "slug": "sports"
+  },
+  "breaking": {
+    "id": "100451",
+    "slug": "breaking",
+    "label": "Breaking"
+  },
+  "finance": {
+    "id": "120",
+    "slug": "finance",
+    "label": "Finance"
+  },
+  "geopolitics": {
+    "id": "100265",
+    "slug": "geopolitics",
+    "label": "Geopolitics"
+  },
+  "elections": {
+    "id": "144",
+    "slug": "elections",
+    "label": "Elections"
+  },
+  "esports": {
+    "id": "64",
+    "slug": "esports",
+    "label": "Esports"
+  },
+  "iran": {
+    "id": "78",
+    "slug": "iran",
+    "label": "Iran"
+  },
+  "earnings": {
+    "id": "1013",
+    "slug": "earnings",
+    "label": "Earnings"
+  },
+  "commodities": {
+    "id": "101031",
+    "slug": "commodities",
+    "label": "Commodities"
+  },
+  "weather": {
+    "id": "84",
+    "slug": "weather",
+    "label": "Weather"
+  },
+  "climate-science": {
+    "id": "103037",
+    "slug": "climate-science",
+    "label": "Climate & Science"
+  }
 }

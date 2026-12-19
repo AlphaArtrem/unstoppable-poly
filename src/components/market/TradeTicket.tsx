@@ -14,7 +14,6 @@ import {
   snapToStep,
 } from "@/lib/decimal";
 import { estimateBuy, estimateSell, type Fill } from "@/lib/estimate";
-import { tradingMode, type TradingMode } from "@/lib/jurisdiction";
 import type { SelectedOutcome } from "@/lib/market";
 import { validateOrder, type OrderRequest } from "@/server/orders/validate";
 import { formatCents, formatSignedUsd, formatTime, formatUsd, pnlTone } from "@/lib/format";
@@ -22,7 +21,7 @@ import type { AccountMode } from "@/lib/wallet-protocol";
 import { AutomateSection } from "../automation/AutomateSection";
 import { cents, shares as fmtShares } from "./fmt";
 import styles from "./ticket.module.css";
-import { useAccess, useBalance, useBook, usePosition } from "./useTicketData";
+import { useBalance, useBook, usePosition } from "./useTicketData";
 import { ConnectPrompt } from "../wallet/ConnectWallet";
 import { useWallet } from "../wallet/useWallet";
 
@@ -105,14 +104,6 @@ function bestOf(levels: { price: string }[] | undefined, pick: "max" | "min"): s
   return best === null ? null : formatDecimal(best);
 }
 
-function modeMessage(mode: TradingMode, country: string | undefined): string | null {
-  if (mode === "BLOCKED") return `Polymarket does not allow trading from your connection${country ? ` (${country})` : ""}.`;
-  if (mode === "CLOSE-ONLY") {
-    return `Polymarket treats your connection${country ? ` (${country})` : ""} as close-only for new positions: you can sell what you hold, not buy.`;
-  }
-  return null;
-}
-
 /** Display estimate for the chosen order; exact decimal math, never sent to the server. */
 function estimate(kind: OrderKind, side: Side, price: bigint | null, size: bigint | null, amount: bigint | null, book: { bids: { price: string; size: string }[]; asks: { price: string; size: string }[] } | null) {
   if (kind === "LIMIT") {
@@ -151,13 +142,15 @@ export function TradeTicket({ selected, configured, initialSide, outcomeIndex, o
     return () => clearInterval(timer);
   }, []);
 
-  const access = useAccess();
-
   // A page-level "close this position" request: switch to Sell on a market order.
   const handledSell = useRef(sellToken);
+  // Close also fills the full held size once the position has loaded. A ticket remounted by the
+  // Close click (market change) starts pending too: it opens on Sell with sellToken already > 0.
+  const [fillHeld, setFillHeld] = useState(sellToken > 0 && initialSide === "SELL");
   useEffect(() => {
     if (sellToken === handledSell.current) return;
     handledSell.current = sellToken;
+    setFillHeld(true);
     setTradeSide("SELL");
     setTab((t) => (t === "PRO" ? "MARKET" : t));
   }, [sellToken]);
@@ -172,14 +165,11 @@ export function TradeTicket({ selected, configured, initialSide, outcomeIndex, o
   // Keyboard shortcuts: change side/outcome and move focus only. Never submit or open the confirm dialog.
   const fieldsRef = useRef<HTMLFieldSetElement>(null);
   const [focusToken, setFocusToken] = useState(0);
-  const accessMode = access.data ? tradingMode(access.data.geoblock ?? null, access.data.closedOnly) : null;
   const shortcutsLive =
-    configured && selected !== null && accessMode !== null && accessMode !== "BLOCKED" &&
-    selected.market.acceptingOrders && !confirming && !submitting;
+    configured && selected !== null && selected.market.acceptingOrders && !confirming && !submitting;
   useShortcutAction((action) => {
     if (!shortcutsLive || !selected) return;
     if (action.kind === "buy" || action.kind === "sell") {
-      if (action.kind === "buy" && accessMode === "CLOSE-ONLY") return;
       setTradeSide(action.kind === "buy" ? "BUY" : "SELL");
       setFocusToken((n) => n + 1);
     } else if (action.kind === "outcome" && action.index < selected.market.outcomes.length) {
@@ -197,6 +187,12 @@ export function TradeTicket({ selected, configured, initialSide, outcomeIndex, o
   const position = usePosition(assetId, configured && selected !== null, refresh);
   const held = { data: position.data ? (position.data.position?.size ?? "0") : null, error: position.error };
   const balance = useBalance(configured && selected !== null, refresh);
+  // Close: once the held size is known, fill it in (state adjusted during render, no effect needed).
+  if (fillHeld && held.data !== null) {
+    setFillHeld(false);
+    const units = parseDecimal(held.data) ?? 0n;
+    if (units > 0n) setSizeText(formatDecimal(floorToStep(units, CENT_STEP)));
+  }
 
   // After a fill: poll the order and position endpoints a few times over ~20 s (H6), then settle.
   useEffect(() => {
@@ -251,10 +247,10 @@ export function TradeTicket({ selected, configured, initialSide, outcomeIndex, o
   }
 
   const { market, outcome } = selected;
-  const geoblock = access.data?.geoblock ?? null;
-  const mode: TradingMode | null = access.data ? tradingMode(geoblock, access.data.closedOnly) : null;
-  const side: Side = mode === "CLOSE-ONLY" ? "SELL" : tradeSide;
-  const disabledAll = mode === null || mode === "BLOCKED" || !market.acceptingOrders;
+  // App-side jurisdiction gating is disabled: both sides are always available.
+  const mode = "OPEN" as const;
+  const side: Side = tradeSide;
+  const disabledAll = !market.acceptingOrders;
   const heldText = held.data ?? "0";
   const heldUnits = parseDecimal(heldText) ?? 0n;
 
@@ -307,7 +303,6 @@ export function TradeTicket({ selected, configured, initialSide, outcomeIndex, o
 
   const est = estimate(kind, side, price, size, amount, book.data);
   const canSubmit = !disabledAll && check?.ok === true && !(est && !est.complete && kind === "MARKET");
-  const message = mode ? modeMessage(mode, geoblock?.country) : null;
 
   async function submit() {
     if (!request) return;
@@ -399,7 +394,6 @@ export function TradeTicket({ selected, configured, initialSide, outcomeIndex, o
             type="button"
             aria-pressed={side === s}
             data-side={s}
-            disabled={mode === "CLOSE-ONLY" && s === "BUY"}
             onClick={() => setTradeSide(s)}
           >
             {s === "BUY" ? "Buy" : "Sell"}
@@ -428,9 +422,6 @@ export function TradeTicket({ selected, configured, initialSide, outcomeIndex, o
         ))}
       </div>
 
-      {access.error ? <div className={styles.errorNote}>Could not load access status ({access.error}); trading disabled.</div> : null}
-      {mode === null && !access.error ? <div className={styles.muted}>Checking access…</div> : null}
-      {message ? <div className={styles.warn} role="status" data-testid="mode">{message}</div> : null}
       {!market.acceptingOrders ? <div className={styles.warn}>This market is not accepting orders.</div> : null}
 
       {tab === "PRO" ? (

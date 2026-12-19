@@ -1,9 +1,14 @@
 "use client";
 
+import { orderOutcomes } from "./outcome-order";
 import { useCallback, useMemo, useRef, useState } from "react";
 import type { EventDTO, MarketDTO, SelectedOutcome } from "@/lib/market";
+import type { EventExtra } from "@/lib/discover-types";
 import { ActivityPanel } from "./ActivityPanel";
-import { MarketStrip } from "./MarketStrip";
+import { EventInfo } from "./EventInfo";
+import { SeriesTabs } from "./SeriesTabs";
+import { useFetchJson } from "./useFetchJson";
+import { MarketStrip, StripActions } from "./MarketStrip";
 import { OrderBook } from "./OrderBook";
 import { OutcomesRail } from "./OutcomesRail";
 import { PriceChart } from "./PriceChart";
@@ -41,10 +46,9 @@ export function MarketView({ event, markets, initialAssetId, initialSide, config
   const wallet = useWallet();
   const configured = mode === "wallet" ? wallet.connected : serverConfigured;
   const sorted = useMemo(() => [...markets].sort((a, b) => yesPrice(b) - yesPrice(a)), [markets]);
+  const ordered = useMemo(() => orderOutcomes(markets, yesPrice), [markets]);
   const initial = useMemo(() => locate(markets, initialAssetId), [markets, initialAssetId]);
   const [filter, setFilter] = useState("");
-  const [showInactive, setShowInactive] = useState(false);
-  const hiddenCount = useMemo(() => markets.filter((m) => !m.listed).length, [markets]);
   // The page opens on the highest-priced listed market (the only one for binary events), so the chart,
   // book and ticket are populated without a click. Selecting never places anything.
   const topListed = useMemo(() => sorted.find((m) => m.listed)?.id ?? null, [sorted]);
@@ -54,10 +58,11 @@ export function MarketView({ event, markets, initialAssetId, initialSide, config
   // After a Close click a remounted ticket (market change) must open on Sell too.
   const [closing, setClosing] = useState(false);
   const filterRef = useRef<HTMLInputElement>(null);
+  const extra = useFetchJson<EventExtra>(`/api/event-extra?slug=${encodeURIComponent(event.slug)}`).data;
 
   const needle = filter.trim().toLowerCase();
   // The selected market stays visible even if unlisted (e.g. opened via ?asset=).
-  const listed = showInactive ? sorted : sorted.filter((m) => m.listed || m.id === marketId);
+  const listed = ordered.filter((m) => m.listed || m.id === marketId);
   const visible = needle
     ? listed.filter((m) => m.title.toLowerCase().includes(needle) || m.question.toLowerCase().includes(needle))
     : listed;
@@ -83,7 +88,11 @@ export function MarketView({ event, markets, initialAssetId, initialSide, config
 
   return (
     <div className={styles.page}>
-      <MarketStrip event={event} market={market} outcome={outcome} isNo={isNo} onPickOutcome={() => filterRef.current?.focus()} />
+      <MarketStrip event={event} market={market} outcome={outcome} isNo={isNo} extra={extra} onPickOutcome={() => filterRef.current?.focus()} />
+      <div className={styles.tabRow}>
+        <SeriesTabs slug={event.slug} extra={extra} />
+        <StripActions event={event} market={market} outcome={outcome} />
+      </div>
 
       <div className={styles.workspace}>
         <OutcomesRail
@@ -91,9 +100,6 @@ export function MarketView({ event, markets, initialAssetId, initialSide, config
           selectedId={marketId}
           filter={filter}
           onFilter={setFilter}
-          hiddenCount={hiddenCount}
-          showInactive={showInactive}
-          onToggleInactive={() => setShowInactive((v) => !v)}
           onPick={(id) => {
             setMarketId(id);
             setSide(0);
@@ -140,6 +146,7 @@ export function MarketView({ event, markets, initialAssetId, initialSide, config
       </div>
 
       <ActivityPanel markets={markets} configured={configured} mode={mode} onClose={closePosition} />
+      <EventInfo extra={extra} market={market} />
     </div>
   );
 }

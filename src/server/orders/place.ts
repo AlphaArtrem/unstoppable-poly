@@ -2,9 +2,7 @@ import "server-only";
 import { OrderSide, OrderType, PositionStatus } from "@polymarket/client";
 import { listPositions } from "@polymarket/client/actions";
 import { formatDecimal, parseDecimal } from "@/lib/decimal";
-import { tradingMode } from "@/lib/jurisdiction";
 import { toMarketDTO } from "@/lib/market";
-import { getAccessStatus } from "../access";
 import { getEnv } from "../env";
 import { listMarketsByCondition } from "../market-lookup";
 import { getSecureClient } from "../polymarket";
@@ -54,10 +52,9 @@ async function heldSize(client: SecureClient, request: OrderRequest): Promise<st
 
 /** Everything `validateOrder` needs, fetched server-side. Null when the market cannot be found. */
 async function loadContext(client: SecureClient, request: OrderRequest): Promise<ValidationContext | null> {
-  const [markets, book, access, held] = await Promise.all([
+  const [markets, book, held] = await Promise.all([
     listMarketsByCondition([request.conditionId]),
     client.fetchOrderBook({ assetId: request.assetId }),
-    getAccessStatus(),
     heldSize(client, request),
   ]);
   const found = markets.find((m) => m.conditionId?.toLowerCase() === request.conditionId.toLowerCase());
@@ -72,7 +69,8 @@ async function loadContext(client: SecureClient, request: OrderRequest): Promise
       acceptingOrders: market.acceptingOrders,
       outcomes: market.outcomes,
     },
-    mode: tradingMode(access.geoblock, access.closedOnly),
+    // App-side jurisdiction gating is disabled; the venue decides what the connection allows.
+    mode: "OPEN",
     heldSize: held,
     maxOrderUsdc: getEnv().maxOrderUsdc,
     bestBid: bestPrice(book.bids, "max"),

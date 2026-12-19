@@ -6,7 +6,7 @@ const from = vi.fn(() => ({ firstPage }));
 
 vi.mock("@polymarket/client/actions", () => ({
   listAccountTrades: () => ({ from, firstPage }),
-  listOpenOrders: () => ({ from, firstPage }),
+  listWalletOpenOrders: () => ({ from, firstPage }),
 }));
 vi.mock("@/lib/polymarket-core", () => ({ fetchPusdBalance: vi.fn() }));
 vi.mock("@/server/market-lookup", () => ({ listMarketsByCondition }));

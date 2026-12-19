@@ -1,8 +1,18 @@
 import "server-only";
 import { RateLimitError, RequestRejectedError, UserInputError } from "@polymarket/client";
 import { z } from "zod";
-import { BROWSE_SORTS, type BrowsePage, type BrowseSort, type Category, type EventCard } from "@/lib/browse-types";
-import { CATEGORIES, CATEGORY_SLUGS } from "@/lib/categories";
+import {
+  BROWSE_SORTS,
+  SEARCH_SORTS,
+  SEARCH_STATUSES,
+  type BrowsePage,
+  type BrowseSort,
+  type Category,
+  type EventCard,
+  type SearchSort,
+  type SearchStatus,
+} from "@/lib/browse-types";
+import { CATEGORIES } from "@/lib/categories";
 import { toEventCard, type EventCardSource } from "@/lib/event-card";
 import { jsonError } from "@/lib/http";
 import { getPublicClient } from "./polymarket";
@@ -20,10 +30,17 @@ const cursorSchema = z.string().max(512).optional();
 
 const eventsQuerySchema = z.object({
   sort: z.enum(BROWSE_SORTS).default("trending"),
-  tag: z.enum(CATEGORY_SLUGS).optional(),
+  // Any Polymarket tag slug: categories, and the sub-category chips under them.
+  tag: z.string().regex(/^[a-z0-9][a-z0-9-]{0,63}$/i).optional(),
   cursor: cursorSchema,
 });
-const searchQuerySchema = z.object({ q: z.string().trim().min(1).max(100), cursor: cursorSchema });
+const searchQuerySchema = z.object({
+  q: z.string().trim().min(1).max(100),
+  sort: z.enum(SEARCH_SORTS).default("relevance"),
+  status: z.enum(SEARCH_STATUSES).default("active"),
+  limit: z.coerce.number().int().min(1).max(PAGE_SIZE).default(PAGE_SIZE),
+  cursor: cursorSchema,
+});
 
 /** Absent or empty params count as unset; anything else must pass the schema. */
 function param(url: URL, name: string): string | undefined {
@@ -36,7 +53,13 @@ export function parseEventsQuery(url: URL) {
 }
 
 export function parseSearchQuery(url: URL) {
-  return searchQuerySchema.safeParse({ q: url.searchParams.get("q") ?? "", cursor: param(url, "cursor") });
+  return searchQuerySchema.safeParse({
+    q: url.searchParams.get("q") ?? "",
+    sort: param(url, "sort"),
+    status: param(url, "status"),
+    limit: param(url, "limit"),
+    cursor: param(url, "cursor"),
+  });
 }
 
 // ---- Short in-memory cache ---------------------------------------------------------------------
@@ -155,10 +178,10 @@ async function listNew(tagId: number | undefined, isSports: boolean, cursor: str
   return toPage(kept, hasMore, nextCursor);
 }
 
-async function listOrdered(sort: "trending" | "ending", tagId: number | undefined, cursor: string | undefined) {
+async function listOrdered(sort: "trending" | "ending" | "volume" | "liquidity", tagId: number | undefined, cursor: string | undefined) {
   const request =
-    sort === "trending"
-      ? ({ order: "volume24hr", ascending: false, closed: false, active: true } as const)
+    sort === "trending" || sort === "volume" || sort === "liquidity"
+      ? ({ order: sort === "trending" ? "volume24hr" : sort, ascending: false, closed: false, active: true } as const)
       : ({
           order: "endDate",
           ascending: true,
@@ -185,11 +208,31 @@ export function browseEvents(input: { sort: BrowseSort; tag?: string | undefined
   });
 }
 
-export function browseSearch(input: { q: string; cursor?: string | undefined }): Promise<BrowsePage> {
+const SEARCH_SORT_MAP: Record<Exclude<SearchSort, "relevance">, { sort: string; ascending: boolean }> = {
+  volume: { sort: "volume", ascending: false },
+  liquidity: { sort: "liquidity", ascending: false },
+  newest: { sort: "start_date", ascending: false },
+  ending: { sort: "end_date", ascending: true },
+};
+
+export function browseSearch(input: {
+  q: string;
+  sort?: SearchSort | undefined;
+  status?: SearchStatus | undefined;
+  limit?: number | undefined;
+  cursor?: string | undefined;
+}): Promise<BrowsePage> {
   const { q, cursor } = input;
-  return cached(JSON.stringify(["search", q, cursor ?? null]), async () => {
-    const page = await fetchPage(getPublicClient().search({ q, pageSize: PAGE_SIZE }), cursor);
-    const events = (page.items.events as BrowseEvent[]).filter((e) => e.state?.closed !== true);
+  const sort = input.sort ?? "relevance";
+  const status = input.status ?? "active";
+  const limit = input.limit ?? PAGE_SIZE;
+  return cached(JSON.stringify(["search", q, sort, status, limit, cursor ?? null]), async () => {
+    const order = sort === "relevance" ? {} : SEARCH_SORT_MAP[sort];
+    const page = await fetchPage(
+      getPublicClient().search({ q, pageSize: limit, eventsStatus: status, ...order } as never) as unknown as Paginator<{ events: BrowseEvent[] }>,
+      cursor,
+    );
+    const events = page.items.events.filter((e) => (status === "active" ? e.state?.closed !== true : true));
     return toPage(events.map(toEventCard), page.hasMore, page.nextCursor);
   });
 }

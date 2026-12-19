@@ -31,6 +31,7 @@ export default async function MarketPage({ params, searchParams }: Props) {
   const mode = getAccountMode();
   return (
     <MarketView
+      key={result.event.slug}
       event={result.event}
       markets={result.markets}
       initialAssetId={assetId}

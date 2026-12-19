@@ -24,7 +24,8 @@
 .stat { display: flex; flex-direction: column; gap: 2px; }
 .statLabel { margin: 0; font-size: 10px; letter-spacing: 0.06em; text-transform: uppercase; color: #93a0ad; font-weight: 600; }
 .statValue { margin: 0; font-weight: 500; }
-.actions { display: flex; gap: 8px; margin-left: auto; align-items: center; flex-wrap: wrap; }
+.actions { display: flex; gap: 8px; margin-left: auto; align-items: center; flex-shrink: 0; }
+.tabRow { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
 .linkBtn { display: inline-flex; align-items: center; min-height: 36px; padding: 0 12px; color: #c7d0d9; background: #181d23; border: 1px solid #2a323b; border-radius: 8px; text-decoration: none; font: inherit; }
 .linkBtn:hover { border-color: #3a4550; color: #e6eaee; }
 .linkBtn:focus-visible { outline: 2px solid #4fd1a5; outline-offset: 2px; }
@@ -59,6 +60,8 @@
 .centre { flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 12px; }
 .books { flex: 1; min-height: 420px; display: flex; flex-wrap: wrap; gap: 12px; align-items: stretch; }
 .ticketPane { flex: 1 1 320px; max-width: 360px; min-width: 0; display: flex; flex-direction: column; }
+/* The ticket card stretches to the workspace height so no empty gap is left under it. */
+.ticketPane > :first-child { flex: 1 1 auto; }
 
 /* Shared card body for chart/book/tape */
 .panel { min-width: 0; padding: 10px 0; }
@@ -69,3 +72,18 @@
 .searchInput:focus-visible { outline: none; border-color: var(--accent); box-shadow: var(--focus-ring); }
 .searchError { color: var(--neg); font-size: 11px; }
 .notice { padding: 16px; }
+
+.groupHead {
+  padding: 10px 12px 4px;
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted, #93a0ad);
+  list-style: none;
+}
+
+/* Countdown */
+.countdown { display: flex; gap: 14px; margin-left: 4px; }
+.cd { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.cd b { font-size: 22px; font-weight: 600; color: var(--text); line-height: 1; letter-spacing: 0.02em; }
+.cd i { font-style: normal; font-size: 9px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); font-weight: 600; }

@@ -1,0 +1,13 @@
+.panel { position: absolute; z-index: 40; top: calc(100% + 8px); left: 0; right: 0; background: var(--c-dialog); border: 1px solid var(--border-strong); border-radius: 12px; box-shadow: var(--shadow-pop); overflow: hidden; }
+.panel ul { list-style: none; margin: 0; padding: 6px; max-height: 70vh; overflow-y: auto; }
+.row { width: 100%; display: flex; align-items: center; gap: 12px; padding: 8px 10px; background: transparent; border: 0; border-radius: 8px; color: var(--text); font: inherit; text-align: left; cursor: pointer; }
+.row[data-active="true"] { background: var(--surface-3); }
+.text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.title { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.meta { font-size: 11px; color: var(--muted); }
+.price { display: flex; flex-direction: column; align-items: flex-end; max-width: 120px; }
+.price b { font-size: 14px; color: var(--c-mint-text); }
+.price i { font-style: normal; font-size: 10px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 120px; }
+.note { margin: 0; padding: 10px 14px; color: var(--muted); }
+.all { width: 100%; padding: 11px 14px; background: var(--surface-1); border: 0; border-top: 1px solid var(--border); color: var(--c-mint-text); font: inherit; font-weight: 600; text-align: left; cursor: pointer; }
+.all:hover { background: var(--surface-2); }

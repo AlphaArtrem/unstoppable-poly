@@ -1,0 +1,11 @@
+.bar { flex: 1 1 auto; min-width: 0; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 2px 0 4px; }
+.tab { display: inline-flex; align-items: center; gap: 6px; min-height: 34px; padding: 0 14px; font: inherit; font-size: 13px; font-weight: 600; color: var(--c-secondary); background: var(--surface-2); border: 1px solid var(--border); border-radius: 999px; cursor: pointer; text-decoration: none; white-space: nowrap; }
+.tab:hover { color: var(--text); border-color: var(--c-hover-border); text-decoration: none; }
+.active { color: var(--c-bg); background: var(--text); border-color: var(--text); }
+.active:hover { color: var(--c-bg); }
+.menuWrap { position: relative; }
+.menu { position: absolute; z-index: 30; top: calc(100% + 6px); left: 0; list-style: none; margin: 0; padding: 6px; min-width: 260px; max-height: 340px; overflow-y: auto; background: var(--c-dialog); border: 1px solid var(--border-strong); border-radius: 12px; box-shadow: var(--shadow-pop); }
+.menu a { display: flex; justify-content: space-between; gap: 14px; padding: 8px 10px; border-radius: 8px; color: var(--text); font-weight: 600; }
+.menu a:hover { background: var(--surface-3); text-decoration: none; }
+.menu a[aria-current="page"] { background: var(--surface-2); color: var(--c-mint-text); }
+.menuTitle { color: var(--muted); font-weight: 400; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 200px; }

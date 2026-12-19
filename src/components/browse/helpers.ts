@@ -1,9 +1,17 @@
 /** Pure helpers for the Browse UI: URL state, search routing and row formatting. */
-import { BROWSE_SORTS, type BrowseSort, type EventCard } from "@/lib/browse-types";
+import { BROWSE_SORTS, SEARCH_SORTS, SEARCH_STATUSES, type BrowseSort, type EventCard, type SearchSort, type SearchStatus } from "@/lib/browse-types";
 import { parseQuery } from "@/lib/search";
 import { cents, shortDate, usd } from "@/components/market/fmt";
 
-export type BrowseState = { sort: BrowseSort; tag: string | null; q: string | null };
+export type BrowseState = {
+  sort: BrowseSort;
+  tag: string | null;
+  /** Parent category when `tag` is a sub-category chip; display only, never sent to the API. */
+  cat: string | null;
+  q: string | null;
+  qsort: SearchSort;
+  status: SearchStatus;
+};
 
 export const DEFAULT_SORT: BrowseSort = "trending";
 const TAG = /^[a-z0-9][a-z0-9-]{0,63}$/i;
@@ -11,25 +19,36 @@ const MAX_Q = 100;
 
 type Params = { get(name: string): string | null };
 
-/** Reads ?sort=&tag=&q=; invalid values fall back to defaults. */
+function oneOf<T extends string>(list: readonly T[], value: string | null, fallback: T): T {
+  return (list as readonly string[]).includes(value ?? "") ? (value as T) : fallback;
+}
+
+/** Reads ?sort=&tag=&cat=&q=&qsort=&status=; invalid values fall back to defaults. */
 export function parseBrowseState(params: Params): BrowseState {
-  const sort = params.get("sort");
   const tag = params.get("tag");
+  const cat = params.get("cat");
   const q = params.get("q")?.trim().slice(0, MAX_Q) ?? "";
   return {
-    sort: (BROWSE_SORTS as readonly string[]).includes(sort ?? "") ? (sort as BrowseSort) : DEFAULT_SORT,
+    sort: oneOf(BROWSE_SORTS, params.get("sort"), DEFAULT_SORT),
     tag: tag && TAG.test(tag) ? tag : null,
+    cat: cat && TAG.test(cat) ? cat : null,
     q: q || null,
+    qsort: oneOf(SEARCH_SORTS, params.get("qsort"), "relevance"),
+    status: oneOf(SEARCH_STATUSES, params.get("status"), "active"),
   };
 }
 
-/** Builds the href for a state; defaults are omitted. Search mode drops sort/tag. */
+/** Builds the href for a state; defaults are omitted. Search mode keeps only q/qsort/status. */
 export function browseHref(state: BrowseState): string {
   const p = new URLSearchParams();
-  if (state.q) p.set("q", state.q);
-  else {
+  if (state.q) {
+    p.set("q", state.q);
+    if (state.qsort !== "relevance") p.set("qsort", state.qsort);
+    if (state.status !== "active") p.set("status", state.status);
+  } else {
     if (state.sort !== DEFAULT_SORT) p.set("sort", state.sort);
     if (state.tag) p.set("tag", state.tag);
+    if (state.cat && state.cat !== state.tag) p.set("cat", state.cat);
   }
   const s = p.toString();
   return s ? `/?${s}` : "/";
@@ -38,8 +57,11 @@ export function browseHref(state: BrowseState): string {
 /** API URL for a state and optional cursor. */
 export function browseApiUrl(state: BrowseState, cursor: string | null): string {
   const p = new URLSearchParams();
-  if (state.q) p.set("q", state.q);
-  else {
+  if (state.q) {
+    p.set("q", state.q);
+    p.set("sort", state.qsort);
+    p.set("status", state.status);
+  } else {
     p.set("sort", state.sort);
     if (state.tag) p.set("tag", state.tag);
   }

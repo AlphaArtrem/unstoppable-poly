@@ -7,21 +7,21 @@ const st = (qs: string) => parseBrowseState(new URLSearchParams(qs));
 
 describe("browse URL state", () => {
   it("parses sort and tag", () => {
-    expect(st("sort=new&tag=crypto")).toEqual({ sort: "new", tag: "crypto", q: null });
+    expect(st("sort=new&tag=crypto")).toMatchObject({ sort: "new", tag: "crypto", q: null });
   });
   it("falls back to defaults on invalid values", () => {
-    expect(st("sort=bogus&tag=a/b&q=%20%20")).toEqual({ sort: "trending", tag: null, q: null });
+    expect(st("sort=bogus&tag=a/b&q=%20%20")).toMatchObject({ sort: "trending", tag: null, q: null });
   });
   it("round-trips and omits defaults", () => {
     expect(browseHref(st(""))).toBe("/");
     expect(browseHref(st("sort=ending&tag=politics"))).toBe("/?sort=ending&tag=politics");
   });
   it("search mode drops sort/tag", () => {
-    expect(browseHref({ sort: "new", tag: "x", q: "nvidia ceo" })).toBe("/?q=nvidia+ceo");
+    expect(browseHref({ ...st(""), sort: "new", tag: "x", q: "nvidia ceo" })).toBe("/?q=nvidia+ceo");
   });
   it("builds API urls", () => {
     expect(browseApiUrl(st("sort=new&tag=crypto"), "c1")).toBe("/api/events?sort=new&tag=crypto&cursor=c1");
-    expect(browseApiUrl(st("q=fed"), null)).toBe("/api/search?q=fed");
+    expect(browseApiUrl(st("q=fed"), null)).toBe("/api/search?q=fed&sort=relevance&status=active");
   });
 });
 

@@ -37,10 +37,10 @@ Polymarket restricts **API** trading, not only the website, in many countries. C
 curl https://polymarket.com/api/geoblock
 ```
 
-The `blocked` field there describes the **website**. What matters for this terminal is whether
-your country is API-restricted (Polymarket's geoblock docs list them). Run with any VPN off so the
-check sees your real location. If your connection is in a close-only country, the terminal lets
-you close existing positions but not open new ones. It does not try to work around this.
+The `blocked` field there describes the **website**. This terminal no longer blocks or restricts
+orders by detected location: Buy and Sell are always available, and Polymarket's CLOB remains the
+final authority on whether an order from your connection is accepted. If your connection is
+restricted, the venue may reject the order; the app itself does not gate it.
 
 ## Setup
 
@@ -335,7 +335,7 @@ that start like a spreadsheet formula get a leading `'`.
 | Enable trading: `RELAYER_KEY_REQUIRED` | Add a Relayer API key (see Relayer API key) and restart, or enable trading on polymarket.com. |
 | Enable trading: `Polymarket request failed`, log mentions an RPC `status 400` | `POLYGON_RPC_URL` points at an RPC that rejects large batches; use the default or another provider. |
 | Balance 0 after a deposit | Check `https://bridge.polymarket.com/status/<your evm deposit address>`; deposits below the minimum are not processed. |
-| Badge shows close-only | Your connection is in a country where Polymarket's API allows closing positions only. Turn any VPN off. |
+| Order rejected by the venue (`VENUE_*`) | Polymarket's CLOB judges your connection's location; app-side gating is disabled, so use a connection the venue accepts. |
 
 ## Disclaimer
 

@@ -8,7 +8,7 @@
  *   /api/search?q=<1..100 chars>&cursor=<opaque>                       -> BrowsePage
  */
 
-export const BROWSE_SORTS = ["trending", "new", "ending"] as const;
+export const BROWSE_SORTS = ["trending", "new", "ending", "volume", "liquidity"] as const;
 export type BrowseSort = (typeof BROWSE_SORTS)[number];
 
 /** One event row in a Browse list. Prices and money are decimal strings, never floats. */
@@ -35,5 +35,11 @@ export type EventCard = {
 
 /** A browse category backed by a Polymarket tag slug. */
 export type Category = { slug: string; label: string };
+
+/** Search ordering: Polymarket relevance by default, or one of its sorts. */
+export const SEARCH_SORTS = ["relevance", "volume", "liquidity", "newest", "ending"] as const;
+export type SearchSort = (typeof SEARCH_SORTS)[number];
+export const SEARCH_STATUSES = ["active", "closed"] as const;
+export type SearchStatus = (typeof SEARCH_STATUSES)[number];
 
 export type BrowsePage = { items: EventCard[]; nextCursor: string | null };

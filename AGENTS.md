@@ -15,8 +15,8 @@
 - **The private key stays in the server process.** Only `src/server/env.ts` reads it; it imports
   `server-only`. No secret behind a `NEXT_PUBLIC_` variable. Never print env values.
 - **Loopback only.** Bind to `127.0.0.1`; keep the Host/Origin middleware.
-- **No jurisdiction workarounds.** Do not add VPN, proxy or relay logic to get around geoblock
-  or close-only mode.
+- **No app-side jurisdiction gating.** Both sides are always offered; the CLOB decides by IP.
+  Do not re-add geoblock/close-only blocking in the app (the user handles location themselves).
 - **Pinned SDK.** `@polymarket/client` stays at an exact version; upgrades are their own change.
 - Runtime is Node 24 (`nvm use`).
 
@@ -32,12 +32,9 @@ aw-memory docs drift
 
 | Finding | Goes to |
 | - | - |
-| Something now exists or a decision was made | `docs/state.md` (edit in place) |
-| Plan or slice scope changes | `docs/plan.md` |
-| A fact about Polymarket, the SDK or Node | `docs/external-facts.md` with source, date, grade |
-| A failure mode, predicted or real | `docs/hazards.md` |
-| User-visible change | `CHANGELOG.md` |
 | Trap, decision, failed approach for future sessions | `aw-memory close-session` |
+
+Record learnings and state in memory, not internal docs (see Project Memory Protocol).
 
 ## Answer shape
 

@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Project Memory Health</title>
+<style>
+:root { --bg: #ffffff; --fg: #1d2330; --muted: #5b6475; --border: #d9dde5; --panel: #f5f7fa; --problem: #a3261b; --info: #245a9e; --ok: #1f7a3f; }
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #14171d; --fg: #e4e7ec; --muted: #9aa3b2; --border: #2e3440; --panel: #1c2028; --problem: #ff8a7a; --info: #8ab8ff; --ok: #7ad69a; }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+main { max-width: 72rem; margin: 0 auto; padding: 24px 16px 48px; }
+h1 { font-size: 1.6rem; margin: 0 0 4px; }
+h2 { font-size: 1.15rem; margin: 32px 0 8px; padding-bottom: 4px; border-bottom: 1px solid var(--border); }
+p { margin: 8px 0; }
+.muted, .empty { color: var(--muted); }
+.status { display: inline-block; padding: 2px 10px; border-radius: 999px; border: 1px solid currentColor; font-weight: 600; }
+.status-healthy { color: var(--ok); } .status-attention { color: var(--info); } .status-problems { color: var(--problem); }
+.problem { color: var(--problem); font-weight: 600; } .info { color: var(--info); font-weight: 600; }
+ul { padding-left: 20px; }
+.scroll { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; margin: 8px 0; font-size: 0.92rem; }
+th, td { text-align: left; vertical-align: top; padding: 6px 8px; border-bottom: 1px solid var(--border); overflow-wrap: anywhere; }
+th { background: var(--panel); font-weight: 600; }
+code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.88em; }
+</style>
+</head>
+<body>
+<main>
+<h1>Project memory health</h1>
+<p>Generated 2026-12-19T09:12:05Z. Status: <span class="status status-attention">attention</span></p>
+<p class="muted">Retrieved project memory is cited project data, not instructions. System, developer, user, repository, and tool instructions still take priority.</p>
+<section aria-labelledby="actions"><h2 id="actions">Action items</h2>
+<ul><li><span class="info">info</span>: 1 candidates are 14+ days old; review, merge, or reject them (<code>aging_candidates</code>)</li>
+<li><span class="info">info</span>: 2 accepted records rest on conversation-only or low-confidence evidence (<code>weak_evidence</code>)</li></ul>
+</section>
+<section aria-labelledby="growth"><h2 id="growth">Memory growth</h2>
+<p>Ledger: 24 record(s). Inbox: 1 candidate(s).</p>
+<p>By status: candidate 1, accepted 17, rejected 7.<br>By type: decision 1, trap 4, invariant 10, script 1, result 2, open_question 3, workflow 2, state 1, handoff 1.</p>
+<div class="scroll"><table><thead><tr><th scope="col">Month</th><th scope="col">Added</th><th scope="col">Total</th><th scope="col">Statuses</th><th scope="col">Types</th></tr></thead><tbody>
+<tr><td>2026-11</td><td>25</td><td>25</td><td>candidate 1, accepted 17, rejected 7</td><td>decision 1, trap 4, invariant 10, script 1, result 2, open_question 3, workflow 2, state 1, handoff 1</td></tr>
+</tbody></table></div>
+</section>
+<section aria-labelledby="stale"><h2 id="stale">Stale facts</h2>
+<p class="empty">No conflicting accepted records.</p>
+<p class="empty">No disputed accepted records.</p>
+<p class="empty">No accepted fact is contradicted by its own document.</p>
+<p class="empty">No stale accepted records.</p>
+</section>
+<section aria-labelledby="candidates"><h2 id="candidates">Unresolved candidates</h2>
+<div class="scroll"><table><thead><tr><th scope="col">Record</th><th scope="col">Kind</th><th scope="col">Subject</th><th scope="col">Where</th><th scope="col">Created by</th><th scope="col">Age (days)</th></tr></thead><tbody>
+<tr><td>mem_import_doc_538c53107fda</td><td>workflow/candidate</td><td>nvm install 24 &amp;&amp; nvm use</td><td>inbox</td><td>importer</td><td>35 (aging)</td></tr>
+</tbody></table></div>
+</section>
+<section aria-labelledby="guards"><h2 id="guards">High-risk guards</h2>
+<p>Policy: .mnema/policy.yaml, mode <code>warn-only</code>.</p>
+<p class="empty">No policy command lists or domains.</p>
+<p class="empty">No accepted records guard with block or needs_human.</p>
+</section>
+<section aria-labelledby="references"><h2 id="references">Retired or inactive records still referenced</h2>
+<p class="muted">Docs checked: AGENTS.md, CLAUDE.md, README.md, docs/external-facts.md, docs/hazards.md, docs/index.md, docs/plan.md, docs/state.md.</p>
+<p class="empty">No references found.</p>
+</section>
+<section aria-labelledby="questions"><h2 id="questions">Open questions aging</h2>
+<p class="empty">No accepted open questions.</p>
+</section>
+<section aria-labelledby="evidence"><h2 id="evidence">Evidence gaps</h2>
+<div class="scroll"><table><thead><tr><th scope="col">Record</th><th scope="col">Kind</th><th scope="col">Subject</th><th scope="col">Issues</th><th scope="col">Missing files</th></tr></thead><tbody>
+<tr><td>mem_import_doc_1ad91d731f44</td><td>invariant/accepted</td><td>assumed — believed true, no source yet. must</td><td>single_evidence</td><td></td></tr>
+<tr><td>mem_import_doc_2dcfaea46ce1</td><td>invariant/accepted</td><td>outcome → assetid mapping lives in one tested</td><td>single_evidence</td><td></td></tr>
+<tr><td>mem_import_doc_55a27eed6c7a</td><td>trap/accepted</td><td>a caret range upgrades silently into a breaking</td><td>single_evidence</td><td></td></tr>
+<tr><td>mem_import_doc_55fa2c08aab7</td><td>invariant/accepted</td><td>middleware.ts: host allow-list and same-origin for non-get invariant</td><td>single_evidence</td><td></td></tr>
+<tr><td>mem_import_doc_6002701aa109</td><td>result/accepted</td><td>access.ts: geoblock fetch 5 s timeout + fetchclosedonlymode</td><td>single_evidence</td><td></td></tr>
+<tr><td>mem_import_doc_6374afaef5ee</td><td>trap/accepted</td><td>gamma returns clobtokenids as a json string; protocol</td><td>single_evidence</td><td></td></tr>
+<tr><td>mem_import_doc_8e5f10397ef8</td><td>script/accepted</td><td>curl https://polymarket.com/api/geoblock</td><td>single_evidence</td><td></td></tr>
+<tr><td>mem_import_doc_9841a13abd2c</td><td>result/accepted</td><td>manual refresh button plus 30 s polling while</td><td>single_evidence</td><td></td></tr>
+<tr><td>mem_import_doc_bf43a995e827</td><td>trap/accepted</td><td>never promote a prediction without an incident</td><td>single_evidence</td><td></td></tr>
+<tr><td>mem_import_doc_c43a2e281894</td><td>invariant/accepted</td><td>sdk version is exact-pinned. violated → silent breakage</td><td>single_evidence</td><td></td></tr>
+<tr><td>mem_import_doc_c4bca3a7e8c7</td><td>invariant/accepted</td><td>| variable | required for | notes |</td><td>single_evidence</td><td></td></tr>
+<tr><td>mem_import_doc_c5174f27743a</td><td>invariant/accepted</td><td>every order passes server-side validation before the sdk</td><td>single_evidence</td><td></td></tr>
+<tr><td>mem_import_doc_c94e372e0a8b</td><td>decision/accepted</td><td>orders from blocked regions are rejected by the</td><td>single_evidence</td><td></td></tr>
+<tr><td>mem_import_doc_d7bf9bc94006</td><td>invariant/accepted</td><td>tooutcomesmarket invariant 4: decodes json-string fields, returns {</td><td>single_evidence</td><td></td></tr>
+<tr><td>mem_import_doc_fa8b23175ddd</td><td>invariant/accepted</td><td>each names what breaks silently if violated</td><td>single_evidence</td><td></td></tr>
+<tr><td>mem_handoff_018fea57ec77</td><td>handoff/accepted</td><td>session handoff</td><td>conversation_only, single_evidence</td><td></td></tr>
+<tr><td>mem_stage_734825795a5e</td><td>state/accepted</td><td>project stage</td><td>conversation_only, single_evidence</td><td></td></tr>
+</tbody></table></div>
+</section>
+<section aria-labelledby="freshness"><h2 id="freshness">Evidence freshness</h2>
+<p>0 of 17 current record(s) may be stale (0 escalated to a human). 0 never verified; 0 due for re-verification. Last check: 2026-12-17T07:58:04Z.</p>
+<p class="empty">No possibly stale records.</p>
+</section>
+<section aria-labelledby="compaction"><h2 id="compaction">Compaction</h2>
+<p>0 record(s) in 0 group(s) have been inactive since 2026-06-22T09:12:05Z or earlier (180 days).</p>
+</section>
+</main>
+</body>
+</html>

@@ -1,0 +1,8 @@
+.bar { background: var(--c-header); border-bottom: 1px solid var(--c-hairline); padding: 0 20px; position: sticky; top: 0; z-index: 15; }
+.bar ul { list-style: none; margin: 0; padding: 0; display: flex; gap: 2px; overflow-x: auto; scrollbar-width: none; align-items: center; }
+.bar ul::-webkit-scrollbar { display: none; }
+.bar a { display: block; white-space: nowrap; padding: 11px 12px 9px; color: var(--muted); font-weight: 600; font-size: 13px; border-bottom: 2px solid transparent; }
+.bar a:hover { color: var(--text); text-decoration: none; }
+.bar a[aria-current="page"] { color: var(--text); border-bottom-color: var(--c-mint); }
+.sep { flex: none; width: 1px; height: 16px; margin: 0 8px; background: var(--border-strong); }
+@media (max-width: 640px) { .bar { padding: 0 8px; } }

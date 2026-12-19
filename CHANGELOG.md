@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Removed app-side jurisdiction gating: both BUY and SELL are offered from any connection; the CLOB decides by IP and venue refusals are shown.
+
 - Fix: Portfolio's Open and Closed positions no longer fail with "Rate limited by Polymarket" on every load. Polymarket's positions API refuses Node's default `User-Agent: node`; SDK requests now send `User-Agent: @polymarket/client/0.18.0` (`src/lib/sdk-fetch.ts`).
 - Deposit and Withdraw moved from the header bar into the account menu (the address button), above Copy address and Disconnect; Portfolio keeps both buttons. The header now shows only the cash amount and the account button. The Withdraw dialog's network and token pickers are a themed dropdown (`src/components/Select.tsx`) instead of native selects: token names as hints, short contract address when two tokens share a symbol, keyboard support, and a list that is not clipped by the dialog.
 - Withdraw: a **Withdraw** button next to Deposit (header and Portfolio) sends pUSD from the trading wallet through Polymarket's bridge to an address on Polygon, Ethereum, Base, Arbitrum, Optimism or BNB Smart Chain, in the token you pick. It shows the bridge's estimate and fees, then a review with the full recipient. New routes `GET /api/withdraw` (balance, path, destinations), `POST /api/withdraw/quote` and `POST /api/withdraw` (a `withdraw` wallet operation in wallet mode). New error codes `UNSUPPORTED_DESTINATION`, `INVALID_RECIPIENT`, `INVALID_AMOUNT`, `BELOW_MINIMUM` (400), `INSUFFICIENT_BALANCE`, `WITHDRAW_IN_PROGRESS` (409), `QUOTE_UNAVAILABLE` (502). Every check runs before the bridge address is requested and before anything is sent.
