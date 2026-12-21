@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 const page = (items: unknown[], extra: Record<string, unknown> = {}) => ({ firstPage: vi.fn(async () => ({ items, hasMore: false, ...extra })) });
 const client = {
   fetchEvent: vi.fn(),
+  fetchCommentsById: vi.fn(),
   listEvents: vi.fn(),
   listComments: vi.fn(),
   listMarketHolders: vi.fn(),
@@ -85,6 +86,28 @@ describe("loadComments", () => {
     expect(client.listComments.mock.calls[0]![0]).toMatchObject({ parentEntityId: "77", parentEntityType: "Series" });
     expect(r.items[0]).toMatchObject({ name: "bob", likes: 3, body: "hi" });
     expect(r.nextCursor).toBe("c2");
+  });
+
+  it("nests replies under their parent using the full thread", async () => {
+    const reply = (id: string, parent: string) => ({ ...raw, id, body: `r${id}`, parentCommentID: parent });
+    // page: top-level 10, its reply 11, and an orphan reply 21 whose parent 20 is on an older page
+    client.listComments.mockReturnValue(page([{ ...raw, id: "10" }, reply("11", "10"), reply("21", "20")]));
+    client.fetchCommentsById.mockImplementation(async ({ id }: { id: string }) =>
+      id === "10" ? [{ ...raw, id: "10" }, reply("11", "10"), reply("12", "10")] : [{ ...raw, id: "20", body: "old parent" }, reply("21", "20")],
+    );
+    const r = await loadComments({ eventId: "9" });
+    expect(r.items.map((c) => c.id)).toEqual(["10", "20"]);
+    expect(r.items[0]!.replies.map((c) => c.id)).toEqual(["11", "12"]);
+    expect(r.items[1]).toMatchObject({ body: "old parent" });
+    expect(r.items[1]!.replies.map((c) => c.id)).toEqual(["21"]);
+  });
+
+  it("keeps replies from the page when the thread read fails", async () => {
+    client.listComments.mockReturnValue(page([{ ...raw, id: "10" }, { ...raw, id: "11", parentCommentID: "10" }, { ...raw, id: "31", parentCommentID: "30" }]));
+    client.fetchCommentsById.mockRejectedValue(new Error("rate limited"));
+    const r = await loadComments({ eventId: "9" });
+    expect(r.items.map((c) => c.id)).toEqual(["10", "31"]);
+    expect(r.items[0]!.replies.map((c) => c.id)).toEqual(["11"]);
   });
 
   it("falls back to the Event thread and returns nothing without ids", async () => {

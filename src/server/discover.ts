@@ -1,6 +1,6 @@
 import "server-only";
 import { z } from "zod";
-import type { CommentsPage, EventExtra, HolderGroup, SeriesEvent, SubTag } from "@/lib/discover-types";
+import type { CommentDTO, CommentsPage, EventExtra, HolderGroup, SeriesEvent, SubTag } from "@/lib/discover-types";
 import { toEventCard, type EventCardSource } from "@/lib/event-card";
 import { getPublicClient } from "./polymarket";
 import { EXCLUDED_FROM_NEW_TAG_IDS } from "./browse";
@@ -111,7 +111,67 @@ type RawComment = {
   reactionCount?: number | null;
   profile?: { name?: string | null; pseudonym?: string | null; profileImage?: string | null } | null;
   userAddress?: string | null;
+  parentCommentID?: string | null;
 };
+
+const MAX_THREAD_FETCHES = 8;
+
+const toCommentDTO = (c: RawComment): CommentDTO => ({
+  id: c.id,
+  body: c.body ?? "",
+  createdAt: c.createdAt ?? null,
+  name: c.profile?.name || c.profile?.pseudonym || (c.userAddress ? `${c.userAddress.slice(0, 6)}…${c.userAddress.slice(-4)}` : "anon"),
+  avatar: c.profile?.profileImage ?? null,
+  likes: c.reactionCount ?? 0,
+  replies: [],
+});
+
+/**
+ * The list endpoint is flat: replies sit in it beside their parents, linked by parentCommentID.
+ * Nest them one level, like the website. A parent whose reply is on this page is re-read as a
+ * thread (parent first, then every reply) so the full conversation shows, and so a parent that
+ * is on an older page still appears. If the thread read fails we keep what the page had.
+ */
+async function nestReplies(rows: RawComment[]): Promise<CommentDTO[]> {
+  const parentIds = [...new Set(rows.map((r) => r.parentCommentID).filter((id): id is string => Boolean(id)))].slice(0, MAX_THREAD_FETCHES);
+  const threads = new Map<string, RawComment[]>();
+  await Promise.all(
+    parentIds.map(async (id) => {
+      try {
+        threads.set(id, (await getPublicClient().fetchCommentsById({ id })) as unknown as RawComment[]);
+      } catch {
+        /* fall back to the replies already on this page */
+      }
+    }),
+  );
+  const tops = new Map<string, CommentDTO>();
+  const order: string[] = [];
+  const top = (raw: RawComment) => {
+    if (!tops.has(raw.id)) {
+      tops.set(raw.id, toCommentDTO(raw));
+      order.push(raw.id);
+    }
+    return tops.get(raw.id)!;
+  };
+  for (const r of rows) if (!r.parentCommentID) top(r);
+  for (const [pid, thread] of threads) {
+    const parent = thread.find((t) => t.id === pid);
+    if (!parent) continue;
+    const dto = top(parent);
+    dto.replies = thread.filter((t) => t.parentCommentID === pid).map(toCommentDTO);
+  }
+  // Replies whose thread could not be read: attach to a parent on this page, else show as plain comments.
+  for (const r of rows) {
+    if (!r.parentCommentID) continue;
+    const parent = tops.get(r.parentCommentID);
+    if (parent) {
+      if (!parent.replies.some((x) => x.id === r.id)) parent.replies.push(toCommentDTO(r));
+    } else {
+      top(r);
+    }
+  }
+  return order.map((id) => tops.get(id)!);
+}
 
 export function loadComments(input: z.infer<typeof commentsQuery>): Promise<CommentsPage> {
   // The website shows the series thread for recurring markets; their events carry no comments of their own.
@@ -131,14 +191,7 @@ export function loadComments(input: z.infer<typeof commentsQuery>): Promise<Comm
     };
     const page = await (input.cursor ? paginator.from(input.cursor as never) : paginator).firstPage();
     return {
-      items: page.items.map((c) => ({
-        id: c.id,
-        body: c.body ?? "",
-        createdAt: c.createdAt ?? null,
-        name: c.profile?.name || c.profile?.pseudonym || (c.userAddress ? `${c.userAddress.slice(0, 6)}…${c.userAddress.slice(-4)}` : "anon"),
-        avatar: c.profile?.profileImage ?? null,
-        likes: c.reactionCount ?? 0,
-      })),
+      items: await nestReplies(page.items),
       nextCursor: page.hasMore ? (page.nextCursor ?? null) : null,
     };
   });

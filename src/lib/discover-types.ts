@@ -39,6 +39,8 @@ export type CommentDTO = {
   name: string;
   avatar: string | null;
   likes: number;
+  /** Replies, oldest first. Empty for a reply itself (the website nests one level). */
+  replies: CommentDTO[];
 };
 export type CommentsPage = { items: CommentDTO[]; nextCursor: string | null };
 

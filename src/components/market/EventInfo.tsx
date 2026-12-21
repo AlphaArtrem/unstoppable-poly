@@ -59,6 +59,26 @@ function Rules({ extra }: { extra: EventExtra | null }) {
   );
 }
 
+function CommentRow({ c, now }: { c: CommentDTO; now: number }) {
+  return (
+    <div className={styles.comment}>
+      <span className={styles.avatar} aria-hidden="true">
+        {c.avatar ? (
+          // eslint-disable-next-line @next/next/no-img-element -- remote profile image, no loader configured
+          <img src={c.avatar} alt="" width={32} height={32} referrerPolicy="no-referrer" />
+        ) : (
+          c.name.slice(0, 1).toUpperCase()
+        )}
+      </span>
+      <div>
+        <div className={styles.who}><strong>{c.name}</strong><span className="muted">{ago(c.createdAt, now)}</span></div>
+        <p className={styles.body}>{c.body}</p>
+        {c.likes > 0 ? <span className={`muted ${styles.likes}`}>♥ {c.likes}</span> : null}
+      </div>
+    </div>
+  );
+}
+
 function Comments({ extra }: { extra: EventExtra | null }) {
   const seriesId = extra?.series?.id;
   const base = extra ? `/api/comments?eventId=${extra.eventId}${seriesId ? `&seriesId=${seriesId}` : ""}` : null;
@@ -66,7 +86,8 @@ function Comments({ extra }: { extra: EventExtra | null }) {
   const [more, setMore] = useState<{ items: CommentDTO[]; next: string | null } | null>(null);
   const [busy, setBusy] = useState(false);
   const [moreError, setMoreError] = useState<string | null>(null);
-  const items = [...(first.data?.items ?? []), ...(more?.items ?? [])];
+  // A parent pulled in early with its reply can show up again as a top-level row on a later page.
+  const items = [...(first.data?.items ?? []), ...(more?.items ?? [])].filter((c, i, all) => all.findIndex((x) => x.id === c.id) === i);
   const next = more ? more.next : (first.data?.nextCursor ?? null);
   const [now] = useState(() => Date.now());
 
@@ -93,20 +114,15 @@ function Comments({ extra }: { extra: EventExtra | null }) {
     <div>
       <ul className={styles.comments}>
         {items.map((c) => (
-          <li key={c.id} className={styles.comment}>
-            <span className={styles.avatar} aria-hidden="true">
-              {c.avatar ? (
-                // eslint-disable-next-line @next/next/no-img-element -- remote profile image, no loader configured
-                <img src={c.avatar} alt="" width={32} height={32} referrerPolicy="no-referrer" />
-              ) : (
-                c.name.slice(0, 1).toUpperCase()
-              )}
-            </span>
-            <div>
-              <div className={styles.who}><strong>{c.name}</strong><span className="muted">{ago(c.createdAt, now)}</span></div>
-              <p className={styles.body}>{c.body}</p>
-              {c.likes > 0 ? <span className={`muted ${styles.likes}`}>♥ {c.likes}</span> : null}
-            </div>
+          <li key={c.id}>
+            <CommentRow c={c} now={now} />
+            {c.replies.length > 0 ? (
+              <ul className={styles.replies} aria-label={`Replies to ${c.name}`}>
+                {c.replies.map((r) => (
+                  <li key={r.id}><CommentRow c={r} now={now} /></li>
+                ))}
+              </ul>
+            ) : null}
           </li>
         ))}
       </ul>
