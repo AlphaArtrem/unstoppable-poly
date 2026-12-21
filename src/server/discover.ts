@@ -1,6 +1,7 @@
 import "server-only";
 import { z } from "zod";
 import type { CommentDTO, CommentsPage, EventExtra, HolderGroup, SeriesEvent, SubTag } from "@/lib/discover-types";
+import { toGame } from "@/lib/game";
 import { toEventCard, type EventCardSource } from "@/lib/event-card";
 import { getPublicClient } from "./polymarket";
 import { EXCLUDED_FROM_NEW_TAG_IDS } from "./browse";
@@ -98,6 +99,7 @@ export function loadEventExtra(eventSlug: string): Promise<EventExtra> {
       series: series ? { id: series.id, slug: series.slug ?? "", title: series.title ?? "" } : null,
       ...siblings,
       related,
+      game: toGame(e),
     };
   });
 }

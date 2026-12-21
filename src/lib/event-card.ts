@@ -1,8 +1,9 @@
 import type { EventCard } from "./browse-types";
+import { toGame, type GameSource } from "./game";
 import { toOutcomes, type MarketSource } from "./market";
 
 /** Structural subset of the SDK `Event` that the card reads. Every field may be missing. */
-export type EventCardSource = {
+export type EventCardSource = GameSource & {
   id: string;
   slug?: string | null;
   title?: string | null;
@@ -66,5 +67,6 @@ export function toEventCard(event: EventCardSource): EventCard {
     endDate: event.schedule?.endDate ?? null,
     marketCount: listed.length,
     top,
+    game: toGame(event),
   };
 }

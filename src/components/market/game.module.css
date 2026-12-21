@@ -1,0 +1,12 @@
+.game { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 12px; padding: 10px 14px; background: var(--surface-0); border: 1px solid var(--border); border-radius: 10px; }
+.team { display: flex; align-items: center; gap: 8px; min-width: 0; font-size: 12px; }
+.team img { border-radius: 50%; object-fit: contain; }
+.right { justify-content: flex-end; }
+.abbr { font-weight: 700; font-size: 15px; letter-spacing: 0.02em; }
+.mid { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.score { font-size: 20px; font-weight: 700; }
+.status { font-size: 11px; color: var(--muted); font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; }
+.live { color: var(--c-mint-text); }
+.compact { padding: 6px 10px; gap: 8px; margin: 2px 0 8px; }
+.compact .abbr { font-size: 13px; }
+.compact .score { font-size: 15px; }

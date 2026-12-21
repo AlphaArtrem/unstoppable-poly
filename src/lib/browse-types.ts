@@ -12,6 +12,19 @@ export const BROWSE_SORTS = ["trending", "new", "ending", "volume", "liquidity"]
 export type BrowseSort = (typeof BROWSE_SORTS)[number];
 
 /** One event row in a Browse list. Prices and money are decimal strings, never floats. */
+/** A two-team sports/esports game, from the event's public `sports` block. */
+export type GameInfo = {
+  teams: [GameTeam, GameTeam];
+  /** Raw score for formats that are not a single "a-b" pair (esports map scores). */
+  scoreText: string | null;
+  status: "upcoming" | "live" | "ended";
+  /** Gamma period code: Q3, 2H, VFT, FT, NS, Bo3… */
+  period: string | null;
+  elapsed: string | null;
+  startTime: string | null;
+};
+export type GameTeam = { name: string; abbr: string; logo: string | null; record: string | null; score: number | null };
+
 export type EventCard = {
   id: string;
   slug: string;
@@ -31,6 +44,8 @@ export type EventCard = {
    */
   /** `assetId` is the Yes token, when known, so a card can open the ticket on that outcome. */
   top: { label: string; price: string | null; assetId?: string | null }[];
+  /** Set for sports games. */
+  game?: GameInfo | null;
 };
 
 /** A browse category backed by a Polymarket tag slug. */

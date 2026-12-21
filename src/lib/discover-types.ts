@@ -6,7 +6,7 @@
  *   /api/holders?conditionId=<0x…>                     -> HolderGroup[]
  *   /api/subtags?tag=<category slug>                   -> SubTag[]
  */
-import type { EventCard } from "./browse-types";
+import type { EventCard, GameInfo } from "./browse-types";
 
 /** One sibling in a recurring series, e.g. "Solana above ___ on December 21?". */
 export type SeriesEvent = { slug: string; title: string; endDate: string | null; closed: boolean };
@@ -30,6 +30,8 @@ export type EventExtra = {
   /** Open siblings, soonest first (includes the current one). */
   upcoming: SeriesEvent[];
   related: EventCard[];
+  /** Live score and status for a sports game, else null. */
+  game: GameInfo | null;
 };
 
 export type CommentDTO = {

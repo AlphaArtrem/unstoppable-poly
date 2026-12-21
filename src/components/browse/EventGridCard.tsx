@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { EventCard } from "@/lib/browse-types";
+import { GameScore } from "../market/GameScore";
 import { StarButton } from "../watchlist/StarButton";
 import { gridRows, initials, rowView, tileColors } from "./helpers";
 import styles from "./browse.module.css";
@@ -30,6 +31,7 @@ export function EventGridCard({ card, category }: { card: EventCard; category: s
         </div>
         <StarButton label={v.title} item={{ kind: "event", eventSlug: card.slug, eventTitle: card.title }} />
       </div>
+      {card.game ? <GameScore game={card.game} compact /> : null}
       {rows.map((r, i) => (
         <div key={`${r.label}-${i}`} className={styles.outRow}>
           <span className={styles.ellipsis}>{r.label}</span>

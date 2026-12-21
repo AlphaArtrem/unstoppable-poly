@@ -68,6 +68,7 @@ describe("toEventCard", () => {
       endDate: null,
       marketCount: 0,
       top: [],
+      game: null,
     });
   });
 

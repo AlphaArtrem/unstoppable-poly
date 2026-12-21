@@ -6,6 +6,7 @@ import type { EventDTO, MarketDTO, SelectedOutcome } from "@/lib/market";
 import type { EventExtra } from "@/lib/discover-types";
 import { ActivityPanel } from "./ActivityPanel";
 import { EventInfo } from "./EventInfo";
+import { GameScore } from "./GameScore";
 import { SeriesTabs } from "./SeriesTabs";
 import { useFetchJson } from "./useFetchJson";
 import { MarketStrip, StripActions } from "./MarketStrip";
@@ -92,6 +93,7 @@ export function MarketView({ event, markets, initialAssetId, initialSide, config
 
   return (
     <div className={styles.page}>
+      {extra?.game ? <GameScore game={extra.game} /> : null}
       <MarketStrip event={event} market={market} outcome={outcome} isNo={isNo} extra={extra} onPickOutcome={() => filterRef.current?.focus()} />
       <div className={styles.tabRow}>
         <SeriesTabs slug={event.slug} extra={extra} />
