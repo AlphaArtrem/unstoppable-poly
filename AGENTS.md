@@ -6,13 +6,13 @@ the CLOB decides by the egress IP. Supported ways to get an allowed egress: loca
 out of the box where the API is open, including frontend-only IE/JP/NL/KR), system VPN, local
 HTTP proxy via Node's `NODE_USE_ENV_PROXY=1` + `HTTPS_PROXY` (shell env, not `.env.local`), or
 a cheap VPS in an API-open region (Oracle Always Free, Vultr $3.50, Lightsail $5 eu-west-1).
-Guide: `docs/geo-access.md`; copy-paste AI prompts: `docs/ai-prompts.md`.
+Guide: `docs/geo-access.md`; copy-paste AI prompts sit in `README.md` before each section's manual steps.
 
 ## Session start
 
 1. `aw-memory boot --task "<task>"` (or `~/.agents/bin/aw-memory`), then the docs it cites.
 2. [docs/state.md](docs/state.md) — what exists, invariants, next action. Geo access:
-   [docs/geo-access.md](docs/geo-access.md); AI prompts: [docs/ai-prompts.md](docs/ai-prompts.md).
+   [docs/geo-access.md](docs/geo-access.md); AI prompts: [README.md](../README.md).
 3. [docs/plan.md](docs/plan.md) — the phase and slice you are working on.
 4. [docs/hazards.md](docs/hazards.md) and [docs/external-facts.md](docs/external-facts.md) before
    touching keys, orders or SDK calls.
@@ -29,7 +29,7 @@ Guide: `docs/geo-access.md`; copy-paste AI prompts: `docs/ai-prompts.md`.
   proxy, or VPS in an allowed region); the app never blocks, and `NODE_USE_ENV_PROXY=1` with
   `HTTPS_PROXY` is the supported proxy route (no proxy code inside the app).
 - **Keep geo docs current.** When Polymarket's restricted list or cheapest VPS options change,
-  update `docs/geo-access.md`, `README.md` and `docs/ai-prompts.md` together. Never claim a
+  update `docs/geo-access.md` and `README.md` together. Never claim a
   region is allowed without checking `https://polymarket.com/api/geoblock` or `npm run doctor`.
 - **Pinned SDK.** `@polymarket/client` stays at an exact version; upgrades are their own change.
 - Runtime is Node 24 (`nvm use`).
