@@ -50,6 +50,6 @@ describe("gameStatusLabel", () => {
     expect(gameStatusLabel({ ...base, status: "live", period: "Q3", elapsed: "01:31" })).toBe("LIVE · Q3 01:31");
     expect(gameStatusLabel({ ...base, status: "ended" })).toBe("Final");
     expect(gameStatusLabel({ ...base, status: "upcoming", startTime: null })).toBe("Upcoming");
-    expect(gameStatusLabel({ ...base, status: "upcoming" })).toMatch(/Dec 21/);
+    expect(gameStatusLabel({ ...base, status: "upcoming" })).toMatch(/Dec 2[12], \d{1,2}:\d{2} [AP]M/);
   });
 });
