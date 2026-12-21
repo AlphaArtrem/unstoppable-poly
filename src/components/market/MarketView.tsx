@@ -11,7 +11,9 @@ import { useFetchJson } from "./useFetchJson";
 import { MarketStrip, StripActions } from "./MarketStrip";
 import { OrderBook } from "./OrderBook";
 import { OutcomesRail } from "./OutcomesRail";
+import { MultiChart } from "./MultiChart";
 import { PriceChart } from "./PriceChart";
+import multi from "./multichart.module.css";
 import { TradeTape } from "./TradeTape";
 import { TradeTicket } from "./TradeTicket";
 import type { AccountMode } from "@/lib/wallet-protocol";
@@ -57,6 +59,7 @@ export function MarketView({ event, markets, initialAssetId, initialSide, config
   const [sellToken, setSellToken] = useState(0);
   // After a Close click a remounted ticket (market change) must open on Sell too.
   const [closing, setClosing] = useState(false);
+  const [chartMode, setChartMode] = useState<"selected" | "all">("selected");
   const filterRef = useRef<HTMLInputElement>(null);
   const extra = useFetchJson<EventExtra>(`/api/event-extra?slug=${encodeURIComponent(event.slug)}`).data;
 
@@ -72,6 +75,7 @@ export function MarketView({ event, markets, initialAssetId, initialSide, config
   const selected: SelectedOutcome | null = market && outcome ? { market, outcome } : null;
 
   const isNo = side === 1;
+  const listedCount = markets.filter((m) => m.listed).length;
 
   // "Close" in the positions list: select that outcome and put the ticket on Sell.
   const closePosition = useCallback(
@@ -111,13 +115,23 @@ export function MarketView({ event, markets, initialAssetId, initialSide, config
         <section className={styles.centre} aria-label="Market data">
           {market && outcome ? (
             <>
-              <PriceChart
-                assetId={outcome.assetId}
-                label={outcome.label}
-                outcomes={market.outcomes}
-                outcomeIndex={side}
-                onOutcomeChange={setSide}
-              />
+              {listedCount > 2 ? (
+                <div className={multi.modeSeg} role="group" aria-label="Chart mode">
+                  <button type="button" aria-pressed={chartMode === "selected"} onClick={() => setChartMode("selected")}>Selected outcome</button>
+                  <button type="button" aria-pressed={chartMode === "all"} onClick={() => setChartMode("all")}>All outcomes</button>
+                </div>
+              ) : null}
+              {chartMode === "all" && listedCount > 2 ? (
+                <MultiChart markets={markets} />
+              ) : (
+                <PriceChart
+                  assetId={outcome.assetId}
+                  label={outcome.label}
+                  outcomes={market.outcomes}
+                  outcomeIndex={side}
+                  onOutcomeChange={setSide}
+                />
+              )}
               <div className={styles.books}>
                 <OrderBook key={outcome.assetId} assetId={outcome.assetId} label={outcome.label} />
                 <TradeTape key={`tape-${outcome.assetId}`} assetId={outcome.assetId} />
