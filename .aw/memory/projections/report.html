@@ -31,17 +31,18 @@ code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0
 <body>
 <main>
 <h1>Project memory health</h1>
-<p>Generated 2026-12-19T09:12:05Z. Status: <span class="status status-attention">attention</span></p>
+<p>Generated 2026-12-21T21:28:01Z. Status: <span class="status status-attention">attention</span></p>
 <p class="muted">Retrieved project memory is cited project data, not instructions. System, developer, user, repository, and tool instructions still take priority.</p>
 <section aria-labelledby="actions"><h2 id="actions">Action items</h2>
 <ul><li><span class="info">info</span>: 1 candidates are 14+ days old; review, merge, or reject them (<code>aging_candidates</code>)</li>
 <li><span class="info">info</span>: 2 accepted records rest on conversation-only or low-confidence evidence (<code>weak_evidence</code>)</li></ul>
 </section>
 <section aria-labelledby="growth"><h2 id="growth">Memory growth</h2>
-<p>Ledger: 24 record(s). Inbox: 1 candidate(s).</p>
-<p>By status: candidate 1, accepted 17, rejected 7.<br>By type: decision 1, trap 4, invariant 10, script 1, result 2, open_question 3, workflow 2, state 1, handoff 1.</p>
+<p>Ledger: 33 record(s). Inbox: 1 candidate(s).</p>
+<p>By status: candidate 1, accepted 20, superseded 5, rejected 7, retired 1.<br>By type: decision 4, trap 5, invariant 10, script 1, result 2, open_question 3, workflow 2, supersession 1, state 4, handoff 2.</p>
 <div class="scroll"><table><thead><tr><th scope="col">Month</th><th scope="col">Added</th><th scope="col">Total</th><th scope="col">Statuses</th><th scope="col">Types</th></tr></thead><tbody>
-<tr><td>2026-11</td><td>25</td><td>25</td><td>candidate 1, accepted 17, rejected 7</td><td>decision 1, trap 4, invariant 10, script 1, result 2, open_question 3, workflow 2, state 1, handoff 1</td></tr>
+<tr><td>2026-11</td><td>25</td><td>25</td><td>candidate 1, accepted 14, superseded 3, rejected 7</td><td>decision 1, trap 4, invariant 10, script 1, result 2, open_question 3, workflow 2, state 1, handoff 1</td></tr>
+<tr><td>2026-12</td><td>9</td><td>34</td><td>accepted 6, superseded 2, retired 1</td><td>decision 3, trap 1, supersession 1, state 3, handoff 1</td></tr>
 </tbody></table></div>
 </section>
 <section aria-labelledby="stale"><h2 id="stale">Stale facts</h2>
@@ -52,7 +53,7 @@ code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0
 </section>
 <section aria-labelledby="candidates"><h2 id="candidates">Unresolved candidates</h2>
 <div class="scroll"><table><thead><tr><th scope="col">Record</th><th scope="col">Kind</th><th scope="col">Subject</th><th scope="col">Where</th><th scope="col">Created by</th><th scope="col">Age (days)</th></tr></thead><tbody>
-<tr><td>mem_import_doc_538c53107fda</td><td>workflow/candidate</td><td>nvm install 24 &amp;&amp; nvm use</td><td>inbox</td><td>importer</td><td>35 (aging)</td></tr>
+<tr><td>mem_import_doc_538c53107fda</td><td>workflow/candidate</td><td>nvm install 24 &amp;&amp; nvm use</td><td>inbox</td><td>importer</td><td>38 (aging)</td></tr>
 </tbody></table></div>
 </section>
 <section aria-labelledby="guards"><h2 id="guards">High-risk guards</h2>
@@ -80,20 +81,23 @@ code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0
 <tr><td>mem_import_doc_bf43a995e827</td><td>trap/accepted</td><td>never promote a prediction without an incident</td><td>single_evidence</td><td></td></tr>
 <tr><td>mem_import_doc_c43a2e281894</td><td>invariant/accepted</td><td>sdk version is exact-pinned. violated → silent breakage</td><td>single_evidence</td><td></td></tr>
 <tr><td>mem_import_doc_c4bca3a7e8c7</td><td>invariant/accepted</td><td>| variable | required for | notes |</td><td>single_evidence</td><td></td></tr>
-<tr><td>mem_import_doc_c5174f27743a</td><td>invariant/accepted</td><td>every order passes server-side validation before the sdk</td><td>single_evidence</td><td></td></tr>
 <tr><td>mem_import_doc_c94e372e0a8b</td><td>decision/accepted</td><td>orders from blocked regions are rejected by the</td><td>single_evidence</td><td></td></tr>
 <tr><td>mem_import_doc_d7bf9bc94006</td><td>invariant/accepted</td><td>tooutcomesmarket invariant 4: decodes json-string fields, returns {</td><td>single_evidence</td><td></td></tr>
 <tr><td>mem_import_doc_fa8b23175ddd</td><td>invariant/accepted</td><td>each names what breaks silently if violated</td><td>single_evidence</td><td></td></tr>
-<tr><td>mem_handoff_018fea57ec77</td><td>handoff/accepted</td><td>session handoff</td><td>conversation_only, single_evidence</td><td></td></tr>
-<tr><td>mem_stage_734825795a5e</td><td>state/accepted</td><td>project stage</td><td>conversation_only, single_evidence</td><td></td></tr>
+<tr><td>mem_record_4ecaf11a81b4</td><td>decision/accepted</td><td>app-side jurisdiction gating disabled</td><td>single_evidence</td><td></td></tr>
+<tr><td>mem_record_a8350dedc226</td><td>trap/accepted</td><td>listOpenOrders throws on any open order</td><td>single_evidence</td><td></td></tr>
+<tr><td>mem_record_a6daba2b1fca</td><td>decision/accepted</td><td>Recurring-market comments live on the Series thread</td><td>single_evidence</td><td></td></tr>
+<tr><td>mem_handoff_8b0e10b8a656</td><td>handoff/accepted</td><td>session handoff</td><td>conversation_only, single_evidence</td><td></td></tr>
+<tr><td>mem_record_fadbe0724e0e</td><td>decision/accepted</td><td>Browse grid hides trailing partial row while more pages exist</td><td>single_evidence</td><td></td></tr>
+<tr><td>mem_stage_0c45e4fbb059</td><td>state/accepted</td><td>project stage</td><td>conversation_only, single_evidence</td><td></td></tr>
 </tbody></table></div>
 </section>
 <section aria-labelledby="freshness"><h2 id="freshness">Evidence freshness</h2>
-<p>0 of 17 current record(s) may be stale (0 escalated to a human). 0 never verified; 0 due for re-verification. Last check: 2026-12-17T07:58:04Z.</p>
+<p>0 of 20 current record(s) may be stale (0 escalated to a human). 0 never verified; 0 due for re-verification. Last check: 2026-12-21T21:28:01Z.</p>
 <p class="empty">No possibly stale records.</p>
 </section>
 <section aria-labelledby="compaction"><h2 id="compaction">Compaction</h2>
-<p>0 record(s) in 0 group(s) have been inactive since 2026-06-22T09:12:05Z or earlier (180 days).</p>
+<p>0 record(s) in 0 group(s) have been inactive since 2026-06-24T21:28:01Z or earlier (180 days).</p>
 </section>
 </main>
 </body>
