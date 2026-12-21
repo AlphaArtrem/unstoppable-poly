@@ -22,6 +22,7 @@ export function Header() {
       <nav className={styles.nav} aria-label="Primary">
         <NavLink href="/" alsoActiveUnder={["/market"]}>Markets</NavLink>
         <NavLink href="/portfolio">Portfolio</NavLink>
+        <NavLink href="/leaderboard" alsoActiveUnder={["/profile"]}>Leaderboard</NavLink>
         <AlertsNavLink />
         <AutomationNavLink />
       </nav>

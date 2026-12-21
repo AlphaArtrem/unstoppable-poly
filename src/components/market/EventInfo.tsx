@@ -148,7 +148,7 @@ function Holders({ market }: { market: MarketDTO | null }) {
           <ol>
             {g.holders.map((h) => (
               <li key={h.wallet}>
-                <a href={`https://polymarket.com/profile/${h.wallet}`} target="_blank" rel="noopener noreferrer">{h.name}</a>
+                <Link href={`/profile/${h.wallet}`}>{h.name}</Link>
                 <span className="num">{Number(h.amount).toLocaleString("en-US", { maximumFractionDigits: 0 })}</span>
               </li>
             ))}

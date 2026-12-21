@@ -51,3 +51,25 @@ export type Holder = { wallet: string; name: string; avatar: string | null; amou
 export type HolderGroup = { outcomeIndex: number; holders: Holder[] };
 
 export type SubTag = { slug: string; label: string; count: number };
+
+// ---- Public traders: leaderboard and profile pages -----------------------------------------------
+//   /api/leaderboard?window=&sort=   -> LeaderboardRow[]
+//   /api/profile?wallet=0x…          -> ProfileView
+
+export type LeaderboardWindow = "day" | "week" | "month" | "all";
+export type LeaderboardSort = "pnl" | "volume";
+export type LeaderboardRow = { rank: number; wallet: string; name: string; avatar: string | null; pnl: string; volume: string };
+
+export type ProfilePosition = { title: string; eventSlug: string | null; outcome: string; size: string; avgPrice: string; price: string; value: string; pnl: string };
+export type ProfileTrade = { time: number; type: string; side: string | null; title: string; eventSlug: string | null; outcome: string | null; amount: string; price: string | null };
+export type ProfileView = {
+  wallet: string;
+  name: string;
+  avatar: string | null;
+  bio: string | null;
+  joined: string | null;
+  verified: boolean;
+  stats: { allTimePnl: string | null; volume: string | null; trades: number | null; markets: number | null; biggestWin: string | null };
+  positions: ProfilePosition[];
+  activity: ProfileTrade[];
+};
