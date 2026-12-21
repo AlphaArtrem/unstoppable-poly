@@ -1,8 +1,14 @@
 # Plan
 
 A local Polymarket trading terminal: a website-like UI on `127.0.0.1` that talks to Polymarket's
-public APIs with the user's own wallet. All phases are built; [state.md](state.md) says what
-exists. **Phases 0–11 are done; no further phase is planned.**
+public APIs with the user's own wallet. **Main goal: geo access** — reach Polymarket from any
+location. The app never gates by country; the CLOB decides by the egress IP. Supported egress:
+local run where the API is open (including frontend-only IE/JP/NL/KR), system VPN, Node env
+proxy (`NODE_USE_ENV_PROXY=1` + `HTTPS_PROXY` in the shell), or a cheap VPS in an API-open
+region (Oracle Always Free, Vultr $3.50, Lightsail $5 `eu-west-1`). Guide:
+[geo-access.md](geo-access.md); AI prompts: [ai-prompts.md](ai-prompts.md).
+All phases are built; [state.md](state.md) says what exists. **Phases 0–11 are done; no
+further phase is planned.**
 
 Each phase ends in a **demonstration**, not just green tests. Slices are sized for one
 implementer agent each, with explicit file ownership so parallel slices never touch the same file.

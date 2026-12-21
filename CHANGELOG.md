@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Geo access is the project's main goal. Docs: `docs/geo-access.md` (location cases, system VPN, Node `NODE_USE_ENV_PROXY=1` + `HTTPS_PROXY` local proxy, cheapest VPS options/regions — Oracle Always Free, Vultr $3.50 IPv4, Lightsail $5 `eu-west-1` — and key vs browser-wallet security tradeoffs) and `docs/ai-prompts.md` (copy-paste prompts for AI assistants). README rewritten around the three geo cases and AI setup.
 - Removed app-side jurisdiction gating: both BUY and SELL are offered from any connection; the CLOB decides by IP and venue refusals are shown.
 
 - Fix: Portfolio's Open and Closed positions no longer fail with "Rate limited by Polymarket" on every load. Polymarket's positions API refuses Node's default `User-Agent: node`; SDK requests now send `User-Agent: @polymarket/client/0.18.0` (`src/lib/sdk-fetch.ts`).

@@ -190,11 +190,21 @@ POL runs out, or the user rejects one of up to 17 transactions. **Guard:** POL p
 **Guard:** background code has no request context, so `getSecureClient()` throws in wallet mode;
 `requireEngine` refuses (`AUTOMATION_NEEDS_KEY`); the engine uses `getEnvSecureClient`.
 
-## H23 — VPS exposed or used as a jurisdiction workaround (Prediction)
+## H23 — VPS exposed or in a close-only region (Prediction)
 
-Port 3737 open in the security group, a readable `.env.local`, or a region chosen to dodge a
-restriction. **Guard:** loopback bind, SSH tunnel only, a security group that allows 22 only,
-`chmod 600`, and the README's jurisdiction warning first. See H3.
+Port 3737 open in the security group, a readable `.env.local`, or a VPS region that is close-only
+on the API (US, UK, DE, FR, IT, SG, AU, CA, BR, …), so buys are refused. **Guard:** loopback
+bind, SSH tunnel only, a security group that allows 22 only, `chmod 600`, and `npm run doctor`
+on the VPS to confirm the geoblock country is API-open (Ireland `eu-west-1`, Stockholm,
+Amsterdam, Helsinki, …). See H3 and `docs/geo-access.md` section 4.
+
+## H27 — Proxy env set in `.env.local` instead of the shell (Prediction)
+
+Node reads `NODE_USE_ENV_PROXY` / `HTTPS_PROXY` when the process starts, before Next.js loads
+`.env.local`; putting them in `.env.local` silently leaves traffic direct, so the venue still
+sees the close-only IP. Also `NODE_USE_ENV_PROXY` needs Node 24+ and an HTTP(S) proxy, not a
+bare SOCKS proxy. **Guard:** export them in the shell or systemd `Environment=`, verify the exit
+with `npm run doctor` (`geoblock` country), then start the app. See `docs/geo-access.md` §3.
 
 ## H24 — Withdrawal to the wrong address or chain (Prediction)
 

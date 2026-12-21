@@ -1,9 +1,18 @@
 # Agent Instructions
 
+**Main project goal: geo access.** Anyone should be able to reach Polymarket through this
+terminal from any location. The app never gates by country (Buy and Sell are always offered);
+the CLOB decides by the egress IP. Supported ways to get an allowed egress: local run (works
+out of the box where the API is open, including frontend-only IE/JP/NL/KR), system VPN, local
+HTTP proxy via Node's `NODE_USE_ENV_PROXY=1` + `HTTPS_PROXY` (shell env, not `.env.local`), or
+a cheap VPS in an API-open region (Oracle Always Free, Vultr $3.50, Lightsail $5 eu-west-1).
+Guide: `docs/geo-access.md`; copy-paste AI prompts: `docs/ai-prompts.md`.
+
 ## Session start
 
 1. `aw-memory boot --task "<task>"` (or `~/.agents/bin/aw-memory`), then the docs it cites.
-2. [docs/state.md](docs/state.md) — what exists, invariants, next action.
+2. [docs/state.md](docs/state.md) — what exists, invariants, next action. Geo access:
+   [docs/geo-access.md](docs/geo-access.md); AI prompts: [docs/ai-prompts.md](docs/ai-prompts.md).
 3. [docs/plan.md](docs/plan.md) — the phase and slice you are working on.
 4. [docs/hazards.md](docs/hazards.md) and [docs/external-facts.md](docs/external-facts.md) before
    touching keys, orders or SDK calls.
@@ -16,7 +25,12 @@
   `server-only`. No secret behind a `NEXT_PUBLIC_` variable. Never print env values.
 - **Loopback only.** Bind to `127.0.0.1`; keep the Host/Origin middleware.
 - **No app-side jurisdiction gating.** Both sides are always offered; the CLOB decides by IP.
-  Do not re-add geoblock/close-only blocking in the app (the user handles location themselves).
+  Do not re-add geoblock/close-only blocking in the app. Egress is the user's choice (VPN, local
+  proxy, or VPS in an allowed region); the app never blocks, and `NODE_USE_ENV_PROXY=1` with
+  `HTTPS_PROXY` is the supported proxy route (no proxy code inside the app).
+- **Keep geo docs current.** When Polymarket's restricted list or cheapest VPS options change,
+  update `docs/geo-access.md`, `README.md` and `docs/ai-prompts.md` together. Never claim a
+  region is allowed without checking `https://polymarket.com/api/geoblock` or `npm run doctor`.
 - **Pinned SDK.** `@polymarket/client` stays at an exact version; upgrades are their own change.
 - Runtime is Node 24 (`nvm use`).
 

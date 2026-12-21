@@ -1,8 +1,17 @@
 # Local Polymarket Terminal
 
-A local trading terminal for Polymarket. It runs on your machine at `http://127.0.0.1:3737`,
-uses Polymarket's public APIs through the official SDK, and signs with a browser wallet you
-connect or with your own key kept in a local env file.
+A local trading terminal for Polymarket whose main goal is **geo access**: reach prediction
+markets from anywhere, regardless of your location. It runs at `http://127.0.0.1:3737` (or on
+a cheap VPS in an allowed region), uses Polymarket's public APIs through the official SDK, and
+signs with a browser wallet you connect or with your own key kept in a local env file.
+
+> **Geo access in one line:** the app never blocks or restricts trading by country — Buy and
+> Sell are always offered. Polymarket's CLOB judges the IP address that talks to it, so you
+> only need an allowed egress: nothing if your country is API-open (including frontend-only
+> countries like Ireland, Japan, Netherlands, South Korea), a VPN or local HTTP proxy if it is
+> close-only/blocked, or a VPS in an allowed region for 24/7 use. Full guide with costs,
+> security tradeoffs and copy-paste AI prompts: **[docs/geo-access.md](docs/geo-access.md)** and
+> **[docs/ai-prompts.md](docs/ai-prompts.md)**.
 
 > **Status:** v1 live-tested with a real wallet, plus Browse (Phase 5), charts/live data (Phase 6), redeem/cancel-all/alerts (Phase 7), advanced orders (Phase 8) and browser-wallet signing (Phase 10). See [docs/state.md](docs/state.md).
 
@@ -29,18 +38,53 @@ connect or with your own key kept in a local env file.
   browser.
 - **Keyboard shortcuts**: press `?` for the list (see [Keyboard shortcuts](#keyboard-shortcuts)).
 
-## Before you trade
+## Before you trade: which geo case are you in?
 
-Polymarket restricts **API** trading, not only the website, in many countries. Check yours:
+Polymarket restricts **API** trading in many countries, not only the website. Check what
+Polymarket sees from your connection:
 
 ```bash
-curl https://polymarket.com/api/geoblock
+curl -s https://polymarket.com/api/geoblock    # { blocked, ip, country, region }
+npm run doctor                                  # read-only: geoblock country + close-only mode
 ```
 
-The `blocked` field there describes the **website**. This terminal no longer blocks or restricts
-orders by detected location: Buy and Sell are always available, and Polymarket's CLOB remains the
-final authority on whether an order from your connection is accepted. If your connection is
-restricted, the venue may reject the order; the app itself does not gate it.
+Then pick the path that matches (details and costs in [docs/geo-access.md](docs/geo-access.md)):
+
+| Case | Countries (examples) | What you need |
+| - | - | - |
+| **Works out of the box** | API-open countries, and frontend-only restricted ones: Ireland, Japan, Netherlands, South Korea (Malta for sports) | Nothing. Run locally; the app calls the API, and the API is open. |
+| **Close-only on the API** | US, GB, AR, AU, BR, CA (some provinces), DE, FR, IT, PL, SG, NZ, TH, TW, … | An allowed egress IP to **buy** (Sell/close still works from a close-only IP). Use a **system VPN**, a **local HTTP proxy** with Node's env proxy, or a **VPS in an allowed region**. |
+| **Blocked completely (OFAC)** | IR, SY, CU, KP, Crimea/Donetsk/Luhansk | Same as above: VPN, proxy, or an allowed-region VPS. |
+
+This terminal does not block or restrict orders by detected location: Buy and Sell are always
+available, and Polymarket's CLOB remains the final authority. If your connection is restricted,
+the venue may reject the order (`VENUE_*`); the app itself does not gate it. Using a VPN, proxy
+or VPS to reach Polymarket is your own decision — check Polymarket's terms and your local rules.
+
+### Three ways to get an allowed egress
+
+1. **System VPN on your computer** (WireGuard, commercial VPN, Tailscale exit node). Connect an
+   exit in an API-open country, confirm with `curl -s https://polymarket.com/api/geoblock`,
+   then `npm run start`. Keep it on while the app (and automation) runs.
+2. **Local HTTP proxy, no system-wide VPN** (Node 24+ built-in env proxy; verified on Node
+   24.22.3 and 26.15.0):
+
+   ```bash
+   export HTTPS_PROXY=http://127.0.0.1:7890 HTTP_PROXY=http://127.0.0.1:7890
+   export NO_PROXY=127.0.0.1,localhost NODE_USE_ENV_PROXY=1
+   npm run doctor && npm run start
+   ```
+
+   Set these in the **shell**, not in `.env.local` (Next.js loads `.env.local` after Node
+   reads the proxy settings). Node's env proxy needs an HTTP(S) proxy, not a bare SOCKS one.
+3. **VPS in an allowed region** — cheapest options (prices checked 2026-12-22; verify at the
+   provider): **Oracle Cloud Always Free** Ampere A1 ARM (≈ **$0**, capacity is often scarce),
+   **Vultr** Cloud Compute 512 MB **$3.50/mo with IPv4** ($2.50 is IPv6-only),
+   **AWS Lightsail** 512 MB **$5/mo** with IPv4 (Ireland `eu-west-1`), **Hetzner** CAX11/CX22
+   ≈ €3.3–3.8/mo (Helsinki), **DigitalOcean** ≈ $4/mo (Amsterdam). Pick an API-open region:
+   Ireland, Finland, Sweden, Switzerland, Spain, Netherlands (frontend-only but API-open), etc.
+   Avoid US, UK, Germany, France, Italy, Singapore, Australia, Canada, Brazil. Confirm with
+   `npm run doctor` on the VPS. Step-by-step: [docs/geo-access.md](docs/geo-access.md#4-run-on-the-cheapest-vps-in-an-allowed-region).
 
 ## Setup
 
@@ -64,9 +108,9 @@ npm run build && npm run start # http://127.0.0.1:3737
 
 The app is in **key mode** when `POLYMARKET_PRIVATE_KEY` is set and in **wallet mode** when it is
 blank. The two are exclusive: in key mode the Connect button is hidden and `POST /api/wallet/session`
-answers 409 `KEY_MODE`.
+answers 409 `KEY_MODE`. Full security notes and tradeoffs: [docs/geo-access.md](docs/geo-access.md#5-signing-modes-security-and-tradeoffs).
 
-**A. Connect a browser wallet (default, no key on disk).** Leave `POLYMARKET_PRIVATE_KEY` blank,
+**A. Connect a browser wallet (default, recommended; no key on disk).** Leave `POLYMARKET_PRIVATE_KEY` blank,
 open the app and click **Connect wallet**. Wallets that announce themselves through EIP-6963 are
 listed (MetaMask, Phantom, Rabby, Trust, Coinbase and similar extensions; mobile wallets and
 WalletConnect are not supported). Use Polygon.
@@ -79,11 +123,25 @@ WalletConnect are not supported). Use Polygon.
 - The server keeps one session (idle 12 h, at most 24 h). A restart ends it; reconnect. If you
   close the tab mid-order, the server may still post it: check Open orders before retrying.
 - Rejecting a prompt shows "Request rejected in the wallet." and changes nothing.
+- **Pros:** no key on disk or on the server (best on a VPS); you approve every order; a compromised
+  server only exposes the session. **Cons:** a prompt per action; the extension must be on the
+  machine you browse from; **automation (TP/SL, TWAP) does not work**; a restart or 24 h ends the
+  session; mobile/WalletConnect not supported.
 
 **B. Server key.** Set `POLYMARKET_PRIVATE_KEY` (`0x` + 64 hex) in `.env.local`. The server signs
 everything and the key never reaches the browser. The account wallet is found automatically from
 the key; `POLYMARKET_WALLET_ADDRESS` is only an optional override. **Automation (take-profit,
 stop-loss, TWAP) needs this mode**, because it runs while no browser is connected.
+
+- **Safety:** use a **dedicated trading wallet** with a low balance (not your main wallet), keep
+  `MAX_ORDER_USDC` low, keep `.env.local` `chmod 600` and git-ignored, never use `NEXT_PUBLIC_`,
+  never print or commit the key. `npm run check` greps the client bundle for the key and relayer
+  key. On a VPS, prefer wallet mode; if you use a key there, the server can place orders without
+  a prompt (especially with `AUTOMATION_ENABLED=true`) and a compromised server can drain that
+  wallet. A leaked key cannot be revoked — move funds.
+- **Pros:** unattended automation; works headless; no wallet prompt per order; survives restart.
+  **Cons:** the secret lives on the machine; the server can trade without asking; compromise means
+  loss of that wallet's funds; restart needed after changing the key.
 
 ### Account types
 
@@ -143,8 +201,8 @@ npm run doctor   # read-only: location, wallet type, addresses, pUSD balance, cl
 npm run start    # http://127.0.0.1:3737
 ```
 
-`npm run doctor` needs a private key in `.env.local`; in wallet mode, check the access badge and
-the account chip in the app instead.
+`npm run doctor` needs a private key in `.env.local`; in wallet mode, check the geoblock output
+(it runs without a key), the account chip in the app, and the ticket instead.
 
 ### Fund the account
 
@@ -193,15 +251,27 @@ without one, your wallet asks you to confirm each transaction and you pay POL; i
 (out of POL, or you reject one), run it again and only the missing approvals are sent. The
 approval state can take a few seconds to update.
 
-### Run on a VPS (AWS EC2 example)
+### Run on a VPS (cheapest options, allowed region)
 
-**Read this first.** Polymarket sees the VPS's IP address, not yours. Use a region where you are
-allowed to trade from where you actually are. Never use a VPS to get around a restriction: that
-breaches Polymarket's terms and this app does not support it. The access badge shows the VPS
-location, and a close-only or blocked country applies to the VPS.
+**Read this first.** Polymarket sees the VPS's IP address, not yours. Pick a region whose country
+is **API-open** (Ireland `eu-west-1`, Stockholm, Amsterdam, Helsinki, Zurich, …; avoid US, UK,
+Germany, France, Italy, Singapore, Australia, Canada, Brazil — those are close-only on the API).
+This app's main purpose is geo access: running it on a VPS in an allowed region is a supported
+way to trade from a restricted location (you are responsible for Polymarket's terms and your
+local rules).
 
-1. Launch an Ubuntu 24.04 instance. Security group inbound: **only TCP 22 from your IP**. Never
-   open 3737.
+Cheapest usable plans (prices checked 2026-12-22; verify at the provider):
+
+| Provider | Plan | Cost | Notes |
+| - | - | - | - |
+| Oracle Cloud Always Free | Ampere A1 (ARM), up to 4 OCPU / 24 GB | **$0** | Free ARM capacity is often scarce; card required; pick an allowed region. |
+| Vultr | Cloud Compute 512 MB | **$3.50/mo** with IPv4 ($2.50 is IPv6-only) | Stockholm / Amsterdam / Helsinki. |
+| AWS Lightsail | 512 MB / 2 vCPU | **$5/mo** with IPv4 ($3.50 IPv6-only) | `eu-west-1` (Ireland). |
+| Hetzner | CAX11 / CX22 | ≈ €3.3–3.8/mo | Helsinki (Finland) is allowed. |
+| DigitalOcean | Basic 512 MB | ≈ $4/mo | Amsterdam (API-open). |
+
+1. Launch an Ubuntu 24.04 instance in an allowed region. Security group inbound: **only TCP 22
+   from your IP**. Never open 3737. (On a 512 MB box, add 1–2 GB swap before `npm run build`.)
 2. Create a user and install the app:
 
    ```bash
@@ -209,13 +279,14 @@ location, and a close-only or blocked country applies to the VPS.
    sudo -iu pmterm
    # install nvm (see nvm's README), then:
    nvm install 24
-   git clone <this repository> app && cd app
+   git clone https://github.com/AlphaArtrem/local-polymarket-terminal.git app && cd app
    npm ci && npm run build
    cp .env.example .env.local && chmod 600 .env.local
+   npm run doctor        # read-only: confirm geoblock country is API-open and close-only false
    ```
 
-3. Edit `.env.local` as `pmterm`. Prefer wallet mode on a VPS, so no key lives there. If you use a
-   key, make it a dedicated wallet with a low balance.
+3. Edit `.env.local` as `pmterm`. Prefer **wallet mode** on a VPS, so no key lives there. If you
+   use a key, make it a dedicated wallet with a low balance (see [Two ways to sign](#two-ways-to-sign)).
 4. Create `/etc/systemd/system/pmterm.service`:
 
    ```ini
@@ -260,10 +331,12 @@ Open a market (`/market/<event-slug>`), pick a row, and use the ticket on the ri
   button for the shares you hold.
 - "Review order" opens a confirmation with the question, outcome, side, price, total and trading
   mode. Nothing is sent until you confirm.
-- The server re-checks everything (tick, minimum size, `MAX_ORDER_USDC` cap on buys, held size,
-  trading mode) and rejects, rather than adjusts, a bad order.
-- Close-only: Buy is disabled and the ticket names the detected country. Blocked: everything is
-  disabled.
+- The server re-checks everything (tick, minimum size, `MAX_ORDER_USDC` cap on buys, held size)
+  and rejects, rather than adjusts, a bad order.
+- **Both sides are always offered.** There is no app-side geo gating; if Polymarket's CLOB
+  refuses an order from a close-only/blocked connection, the ticket shows the venue error. To
+  buy from a restricted location, use a VPN, a local proxy (`NODE_USE_ENV_PROXY=1`) or a VPS in
+  an allowed region — see [Before you trade](#before-you-trade-which-geo-case-are-you-in).
 - Cancel an open order from the Open orders tab on the dashboard.
 - After a fill the ticket shows "Settling..." and refreshes your positions for about 20 seconds.
 - Market orders spend at most the amount you enter including fees, and only fill within 5¢ of
@@ -313,7 +386,8 @@ that start like a spreadsheet formula get a leading `'`.
 
 ## First live test
 
-1. VPN off. `npm run doctor` prints your wallet type, addresses, pUSD balance and
+1. Use a connection the venue accepts (API-open country, or VPN/proxy/VPS in one). `npm run
+   doctor` prints geoblock country, your wallet type, addresses, pUSD balance and
    `close-only mode: false`.
 2. Open http://127.0.0.1:3737. The badge reads OK, there is no "Trading is not enabled" notice,
    and balance, positions and recent trades match your polymarket.com profile.
@@ -335,12 +409,23 @@ that start like a spreadsheet formula get a leading `'`.
 | Enable trading: `RELAYER_KEY_REQUIRED` | Add a Relayer API key (see Relayer API key) and restart, or enable trading on polymarket.com. |
 | Enable trading: `Polymarket request failed`, log mentions an RPC `status 400` | `POLYGON_RPC_URL` points at an RPC that rejects large batches; use the default or another provider. |
 | Balance 0 after a deposit | Check `https://bridge.polymarket.com/status/<your evm deposit address>`; deposits below the minimum are not processed. |
-| Order rejected by the venue (`VENUE_*`) | Polymarket's CLOB judges your connection's location; app-side gating is disabled, so use a connection the venue accepts. |
+| Order rejected by the venue (`VENUE_*`) | Polymarket's CLOB judges your connection's location; app-side gating is disabled, so use a VPN, local proxy (`NODE_USE_ENV_PROXY=1` + `HTTPS_PROXY`) or a VPS in an allowed region — see [docs/geo-access.md](docs/geo-access.md). |
+| VPS order rejected | The VPS region is close-only (e.g. Frankfurt, London, Ashburn, Singapore). Move to Ireland/Stockholm/Amsterdam/Helsinki, or proxy the VPS. |
+
+## Let an AI assistant do the setup
+
+Copy-paste prompts for Claude Code, OpenCode, Cursor, Antigravity or any AI coding assistant are
+in **[docs/ai-prompts.md](docs/ai-prompts.md)**: local install (wallet or key mode), location
+check and VPN/proxy/VPS choice, local proxy setup, VPS deployment, VPS-with-proxy, and update /
+troubleshoot. The prompts keep the safety rules: no live orders placed by the assistant, no
+secrets printed.
 
 ## Disclaimer
 
 This is an independent project, not affiliated with or endorsed by Polymarket. It trades real
-money with your own keys; use it at your own risk and only where Polymarket's terms allow you to.
+money with your own keys; use it at your own risk. Using a VPN, proxy or VPS in another region
+to reach Polymarket is your own decision — check Polymarket's terms and the rules that apply to
+you.
 
 ## License
 

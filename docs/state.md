@@ -2,6 +2,14 @@
 
 Edit in place. This file says what exists today, not what is planned (that is [plan.md](plan.md)).
 
+**Main goal (2026-12-22): geo access.** The terminal is meant to reach Polymarket from any
+location. The app never gates by country; the CLOB decides by the egress IP. Supported egress
+paths: local run (works out of the box where the API is open, including frontend-only IE/JP/NL/KR),
+system VPN, local HTTP proxy via Node 24's `NODE_USE_ENV_PROXY=1` + `HTTPS_PROXY` (shell env,
+verified on Node 24.22.3 / 26.15.0), or a cheap VPS in an API-open region (Oracle Always Free
+ARM, Vultr $3.50 IPv4, Lightsail $5 `eu-west-1`). User-facing guide: [geo-access.md](geo-access.md);
+copy-paste AI prompts: [ai-prompts.md](ai-prompts.md).
+
 ## What exists
 
 v1 is live-tested with a real wallet (order placed and cancelled, 2026-11-14). `npm run check` passes (18 test files,
@@ -125,6 +133,13 @@ as recipient, shows the quote and the review, and fits 375 px. **Not verified:**
 (`POST /bridge/withdraw` has never been called), wallet-mode signing of the transfer, the EOA POL
 path, and whether `minCheckoutUsd` is the real withdrawal minimum (F44).
 
+**Geo access docs (2026-12-22):** app-side gating removed; README, `docs/geo-access.md` and
+`docs/ai-prompts.md` cover the four location cases (out of the box / frontend-only / API
+close-only / OFAC), VPN, Node env proxy (verified locally with a CONNECT proxy on Node 24.22.3
+and 26.15.0), cheapest VPS options and regions, key vs browser-wallet security tradeoffs, and
+copy-paste AI prompts. Not live-verified: a real VPN exit trade, a real VPS walkthrough, or an
+order from a restricted IP with a proxy (agents do not place orders).
+
 **Not built:** nothing planned beyond Phase 12. Not supported: WalletConnect or mobile wallets; approvals or redeem for Safe/Deposit Wallet accounts without a relayer key (use polymarket.com); undeployed smart-wallet accounts (refused, never deployed implicitly); automation in wallet mode.
 
 ## Settled decisions
@@ -136,7 +151,8 @@ path, and whether `minCheckoutUsd` is the real withdrawal minimum (F44).
 | Node 24 (via nvm, `.nvmrc`). | SDK requires it (F9). |
 | Public market data works without a key; wallet features need `.env.local`. | Market lookup can be built and tested before the user supplies credentials. |
 | Trading is guarded server-side: tick and min-size validation, `MAX_ORDER_USDC` cap, confirm dialog. | Hazards H5, H8. |
-| No VPN, proxy, or remote-host workaround inside the app; app-side jurisdiction gating is disabled and the CLOB decides by IP. | User chose this 2026-12-20; both sides are always offered in the UI and validator. |
+| No app-side jurisdiction gating; the CLOB decides by IP. Geo access is achieved outside the app: local run where the API is open, system VPN, Node env proxy (`NODE_USE_ENV_PROXY=1` + `HTTPS_PROXY` in the shell), or a VPS in an API-open region. | Main project goal (2026-12-22); both sides are always offered in the UI and validator. No proxy code is added to the app. |
+| Geo docs: `docs/geo-access.md` (cases, VPN/proxy/VPS, costs, signing security tradeoffs), `docs/ai-prompts.md` (copy-paste prompts for AI assistants), README summary. | User asked for local/VPN/VPS guidance, key vs browser-wallet tradeoffs, and AI prompts (2026-12-22). Prices/regions are approximate and checked 2026-12-22; verify with `npm run doctor`. |
 | v1 opens and closes positions. `tradingMode` (`src/lib/jurisdiction.ts`) always returns `OPEN`; geoblock and close-only are still reported by `/api/access` but no longer gate orders. | The venue is the authority; the user handles location themselves. |
 | No real orders are placed by agents or tests. Order placement is mocked in tests; live order tests are done by the user. | Real money. |
 | The server holds the wallet session and L2 credentials; the browser only signs. | The SDK signs through a `Signer` and needs L2 credentials server-side (F31, F32); keeping them in memory avoids a secret in the browser. |
