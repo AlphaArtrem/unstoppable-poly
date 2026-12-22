@@ -10,7 +10,7 @@ signs with a browser wallet you connect or with your own key kept in a local env
 > only need an allowed egress: nothing if your country is API-open (including frontend-only
 > countries like Ireland, Japan, Netherlands, South Korea), a VPN or local HTTP proxy if it is
 > close-only/blocked, or a VPS in an allowed region for 24/7 use. Full guide with costs and
-> security tradeoffs: **[docs/geo-access.md](docs/geo-access.md)**. Every section below starts
+> security tradeoffs: **[website/docs/geo-access/which-case.mdx](website/docs/geo-access/which-case.mdx)**. Every section below starts
 > with a copy-paste **AI prompt** so an assistant (Claude Code, OpenCode, Cursor, Antigravity, …)
 > can do the steps for you.
 
@@ -46,7 +46,7 @@ signs with a browser wallet you connect or with your own key kept in a local env
 ```text
 Check whether this machine can trade on Polymarket's API right now.
 1. Run `curl -s https://polymarket.com/api/geoblock` and report country, region, blocked.
-2. Compare with Polymarket's restricted list (docs/external-facts.md F1-F3 and
+2. Compare with Polymarket's restricted list (website/docs/contributing/external-facts.md F1-F3 and
    https://docs.polymarket.com/developers/CLOB/geoblock).
 3. Tell me which case I am in: API-open (works out of the box; frontend-only countries like
    IE/JP/NL/KR are API-open), close-only on the API (Sell works, Buy needs an allowed egress),
@@ -65,7 +65,7 @@ curl -s https://polymarket.com/api/geoblock    # { blocked, ip, country, region 
 npm run doctor                                  # read-only: geoblock country + close-only mode
 ```
 
-Then pick the path that matches (details and costs in [docs/geo-access.md](docs/geo-access.md)):
+Then pick the path that matches (details and costs in [website/docs/geo-access/which-case.mdx](website/docs/geo-access/which-case.mdx)):
 
 | Case | Countries (examples) | What you need |
 | - | - | - |
@@ -162,7 +162,7 @@ IPv4 (Ireland `eu-west-1`), **Hetzner** CAX11/CX22 ≈ €3.3–3.8/mo (Helsinki
 Netherlands (frontend-only but API-open), etc. Avoid US, UK, Germany, France, Italy, Singapore,
 Australia, Canada, Brazil. Confirm with `npm run doctor` on the VPS. Step-by-step:
 [Run on a VPS](#run-on-a-vps-cheapest-options-allowed-region) below and
-[docs/geo-access.md](docs/geo-access.md#4-run-on-the-cheapest-vps-in-an-allowed-region).
+[website/docs/geo-access/vps.mdx](website/docs/geo-access/vps.mdx).
 
 ## Setup
 
@@ -182,7 +182,7 @@ Goal: a working local instance at http://127.0.0.1:3737 in BROWSER WALLET mode (
    POLYMARKET_PRIVATE_KEY blank; keep MAX_ORDER_USDC=25.
 3. `npm run build` then `npm run start` (background); verify http://127.0.0.1:3737 responds.
 4. `curl -s https://polymarket.com/api/geoblock` and tell me the country and whether it is API-open
-   (docs/external-facts.md F1-F3). Do NOT add app-side jurisdiction gating.
+   (website/docs/contributing/external-facts.md F1-F3). Do NOT add app-side jurisdiction gating.
 5. Tell me the URL and the UI steps: Connect wallet, pick my EIP-6963 extension on Polygon, sign
    "Sign in to Polymarket", Enable trading if shown.
 6. Never place, sign or submit an order; never print .env.local values. Report passed/failed.
@@ -222,7 +222,7 @@ Set up the Local Polymarket Terminal in this repository on my computer in KEY MO
 
 Manual — the app is in **key mode** when `POLYMARKET_PRIVATE_KEY` is set and in **wallet mode** when it is
 blank. The two are exclusive: in key mode the Connect button is hidden and `POST /api/wallet/session`
-answers 409 `KEY_MODE`. Full security notes and tradeoffs: [docs/geo-access.md](docs/geo-access.md#5-signing-modes-security-and-tradeoffs).
+answers 409 `KEY_MODE`. Full security notes and tradeoffs: [website/docs/setup/signing.mdx](website/docs/setup/signing.mdx).
 
 **A. Connect a browser wallet (default, recommended; no key on disk).** Leave `POLYMARKET_PRIVATE_KEY` blank,
 open the app and click **Connect wallet**. Wallets that announce themselves through EIP-6963 are
@@ -543,7 +543,7 @@ that start like a spreadsheet formula get a leading `'`.
 | Enable trading: `RELAYER_KEY_REQUIRED` | Add a Relayer API key (see Relayer API key) and restart, or enable trading on polymarket.com. |
 | Enable trading: `Polymarket request failed`, log mentions an RPC `status 400` | `POLYGON_RPC_URL` points at an RPC that rejects large batches; use the default or another provider. |
 | Balance 0 after a deposit | Check `https://bridge.polymarket.com/status/<your evm deposit address>`; deposits below the minimum are not processed. |
-| Order rejected by the venue (`VENUE_*`) | Polymarket's CLOB judges your connection's location; app-side gating is disabled, so use a VPN, local proxy (`NODE_USE_ENV_PROXY=1` + `HTTPS_PROXY`) or a VPS in an allowed region — see [docs/geo-access.md](docs/geo-access.md). |
+| Order rejected by the venue (`VENUE_*`) | Polymarket's CLOB judges your connection's location; app-side gating is disabled, so use a VPN, local proxy (`NODE_USE_ENV_PROXY=1` + `HTTPS_PROXY`) or a VPS in an allowed region — see [website/docs/geo-access/which-case.mdx](website/docs/geo-access/which-case.mdx). |
 | VPS order rejected | The VPS region is close-only (e.g. Frankfurt, London, Ashburn, Singapore). Move to Ireland/Stockholm/Amsterdam/Helsinki, or proxy the VPS. |
 
 ## Update, verify and troubleshoot with AI
@@ -556,7 +556,7 @@ Maintain this Local Polymarket Terminal checkout.
 2. Run `npm run doctor` (read-only) and report geoblock country, close-only mode, wallet type, balance.
 3. Restart the server (local `npm run start`, or `sudo systemctl restart pmterm` on a VPS).
 4. If an order is refused by the venue (`VENUE_*`), check the geoblock country and recommend
-   VPN / local proxy (NODE_USE_ENV_PROXY=1 + HTTPS_PROXY) / allowed-region VPS per docs/geo-access.md.
+   VPN / local proxy (NODE_USE_ENV_PROXY=1 + HTTPS_PROXY) / allowed-region VPS per website/docs/geo-access/which-case.mdx.
    Do not re-add app-side jurisdiction gating.
 5. Never place, sign or submit a live order; never print secrets.
 ```
@@ -565,13 +565,13 @@ Maintain this Local Polymarket Terminal checkout.
 
 ```text
 Set up the Local Polymarket Terminal for me end-to-end with minimal manual work.
-Read README.md and docs/geo-access.md first. Then:
+Read README.md and website/docs/geo-access/which-case.mdx first. Then:
 1. Check Node 24, `npm ci`, prepare `.env.local` (`chmod 600`).
 2. Ask me: browser wallet or private key? (default browser wallet). If key, ask me to paste a
    dedicated low-balance key into .env.local; never echo it.
 3. `curl -s https://polymarket.com/api/geoblock`; tell me if my country is API-open, close-only or
    blocked. If restricted, ask whether I want a system VPN, a local HTTP proxy (NODE_USE_ENV_PROXY=1
-   + HTTPS_PROXY), or a VPS in an allowed region; follow docs/geo-access.md for the chosen path.
+   + HTTPS_PROXY), or a VPS in an allowed region; follow website/docs/geo-access/which-case.mdx for the chosen path.
 4. Build and start the app, verify http://127.0.0.1:3737, run `npm run doctor` in key mode.
 5. Walk me through Connect wallet / Enable trading, and the verification checklist (small limit BUY
    below best bid, cancel it).

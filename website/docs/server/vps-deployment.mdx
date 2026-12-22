@@ -1,0 +1,110 @@
+---
+sidebar_position: 1
+title: VPS deployment
+---
+
+import AIPrompt from '@site/src/components/AIPrompt';
+import vps from '!!raw-loader!@site/prompts/vps-deploy.md';
+
+# VPS deployment (systemd, loopback and SSH tunnel)
+
+Read [VPS in an allowed region](../geo-access/vps.mdx) first: Polymarket sees the VPS's IP, so the
+region matters more than the price.
+
+<AIPrompt title="Deploy on a VPS (same prompt as in Geo access)" agents="Claude Code, Cursor, Codex, OpenCode">
+{vps}
+</AIPrompt>
+
+## Step by step (Ubuntu 24.04, any provider)
+
+1. **Create the instance** in an allowed region, Ubuntu 24.04 LTS, smallest plan. Firewall /
+   security group inbound: **only TCP 22 from your IP**. Never open 3737. On a 512 MB box, add
+   1-2 GB swap before `npm run build`.
+2. **Create a user and install the app:**
+
+   ```bash
+   sudo adduser --disabled-password usp
+   sudo -iu usp
+   # install nvm (see nvm's README), then:
+   nvm install 24 && nvm use 24
+   git clone https://github.com/AlphaArtrem/unstoppable-poly.git app && cd app
+   npm ci && npm run build
+   cp .env.example .env.local && chmod 600 .env.local
+   npm run doctor        # read-only: confirm geoblock country is API-open and close-only false
+   ```
+
+3. **Edit `.env.local` as `usp`** (never as root; keep `chmod 600`). Prefer **wallet mode** on a
+   VPS, so no key lives there. If you use a key, make it a dedicated wallet with a low balance
+   (see [Signing](../setup/signing.mdx)).
+4. **Install the systemd unit** at `/etc/systemd/system/usp.service`:
+
+   ```ini
+   [Unit]
+   Description=Unstoppable Poly
+   After=network-online.target
+
+   [Service]
+   User=usp
+   WorkingDirectory=/home/usp/app
+   Environment=NODE_ENV=production PORT=3737
+   ExecStart=/bin/bash -lc 'source ~/.nvm/nvm.sh && nvm use 24 >/dev/null && exec npm run start'
+   Restart=on-failure
+   NoNewPrivileges=true
+   PrivateTmp=true
+
+   [Install]
+   WantedBy=multi-user.target
+   ```
+
+   Then `sudo systemctl enable --now usp` and `journalctl -u usp -f`.
+5. **Open a tunnel from your computer** and browse locally:
+
+   ```bash
+   ssh -N -L 3737:127.0.0.1:3737 usp@<host>
+   # then open http://127.0.0.1:3737
+   ```
+
+   The local port **must equal `PORT`**, or the Host check answers 403. Your wallet extension
+   signs on your computer; the VPS sends the orders.
+6. **Automation** (key mode only) keeps running while you are disconnected. Every restart begins
+   paused; resume it on `/automation`.
+
+If the VPS is in a close-only region, see [VPS via proxy](../geo-access/vps-via-proxy.mdx).
+
+## Migrating from pmterm
+
+Earlier installs used the user, directory and unit name `pmterm`. To move to `usp`:
+
+```bash
+# 1. Stop and disable the old unit
+sudo systemctl stop pmterm
+sudo systemctl disable pmterm
+sudo rm /etc/systemd/system/pmterm.service
+
+# 2. Create the new user and move the app directory (keeps .env.local and .data)
+sudo adduser --disabled-password usp
+sudo mv /home/pmterm/app /home/usp/app
+sudo chown -R usp:usp /home/usp/app
+# Only if you SSH in as pmterm: let the same keys log in as usp
+sudo install -d -m 700 -o usp -g usp /home/usp/.ssh
+sudo install -m 600 -o usp -g usp /home/pmterm/.ssh/authorized_keys /home/usp/.ssh/authorized_keys
+
+# 3. Install nvm and Node 24 for the new user
+sudo -iu usp bash -lc 'curl -fsSL https://raw.githubusercontent.com/nvm-sh/nvm/master/install.sh | bash'
+sudo -iu usp bash -lc 'source ~/.nvm/nvm.sh && nvm install 24'
+
+# 4. Create /etc/systemd/system/usp.service from the unit above, then enable it
+sudo systemctl daemon-reload
+sudo systemctl enable --now usp
+
+# 5. Verify
+systemctl status usp
+sudo -iu usp bash -lc 'cd app && source ~/.nvm/nvm.sh && npm run doctor'
+
+# 6. Once usp works, remove the old user (optional)
+sudo deluser --remove-home pmterm
+```
+
+Point the git remote at the new repository if it still names the old one
+(`git remote set-url origin https://github.com/AlphaArtrem/unstoppable-poly.git`), and use
+`usp@<host>` in your SSH tunnel from now on. Wallet sessions end on the restart; reconnect.

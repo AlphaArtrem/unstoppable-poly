@@ -1,0 +1,30 @@
+---
+sidebar_position: 6
+title: VPS in a close-only region via proxy
+---
+
+import AIPrompt from '@site/src/components/AIPrompt';
+import vpsProxy from '!!raw-loader!@site/prompts/vps-via-proxy.md';
+
+# VPS in a close-only region, through a proxy
+
+If your only cheap instance is in a close-only region (for example a free tier that is only
+available in Frankfurt or Ashburn), you can keep the VPS and route its Polymarket traffic
+through a VPN or HTTP proxy running on the same box.
+
+<AIPrompt title="Route a close-only VPS through a proxy" agents="Claude Code, Cursor, Codex, OpenCode">
+{vpsProxy}
+</AIPrompt>
+
+Manual, in the systemd unit under `[Service]`:
+
+```ini
+Environment=HTTPS_PROXY=http://127.0.0.1:7890
+Environment=HTTP_PROXY=http://127.0.0.1:7890
+Environment=NO_PROXY=127.0.0.1,localhost
+Environment=NODE_USE_ENV_PROXY=1
+```
+
+Then `sudo systemctl daemon-reload && sudo systemctl restart usp`. This is the same Node
+env-proxy mechanism as the [local proxy](./local-proxy.mdx); verify with `npm run doctor` inside
+the service environment.

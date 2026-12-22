@@ -1,0 +1,26 @@
+/* Palette from brand/README.md: mint #4FD1A5 primary, ink #0B0E11 background. */
+:root {
+  --ifm-color-primary: #1f9d77;
+  --ifm-color-primary-dark: #1c8d6a;
+  --ifm-color-primary-darker: #1a8663;
+  --ifm-color-primary-darkest: #156d52;
+  --ifm-color-primary-light: #25b185;
+  --ifm-color-primary-lighter: #27b98b;
+  --ifm-color-primary-lightest: #3ed1a1;
+  --docusaurus-highlighted-code-line-bg: rgba(0, 0, 0, 0.1);
+}
+
+[data-theme="dark"] {
+  --ifm-color-primary: #4fd1a5;
+  --ifm-color-primary-dark: #38c998;
+  --ifm-color-primary-darker: #35bf90;
+  --ifm-color-primary-darkest: #2c9f76;
+  --ifm-color-primary-light: #68d8b2;
+  --ifm-color-primary-lighter: #75dbb8;
+  --ifm-color-primary-lightest: #9ae5cb;
+  --ifm-background-color: #0b0e11;
+  --ifm-background-surface-color: #11161b;
+  --ifm-navbar-background-color: #0b0e11;
+  --ifm-footer-background-color: #0b0e11;
+  --docusaurus-highlighted-code-line-bg: rgba(255, 255, 255, 0.08);
+}

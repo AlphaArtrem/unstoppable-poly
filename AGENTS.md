@@ -6,15 +6,15 @@ the CLOB decides by the egress IP. Supported ways to get an allowed egress: loca
 out of the box where the API is open, including frontend-only IE/JP/NL/KR), system VPN, local
 HTTP proxy via Node's `NODE_USE_ENV_PROXY=1` + `HTTPS_PROXY` (shell env, not `.env.local`), or
 a cheap VPS in an API-open region (Oracle Always Free, Vultr $3.50, Lightsail $5 eu-west-1).
-Guide: `docs/geo-access.md`; copy-paste AI prompts sit in `README.md` before each section's manual steps.
+Guide: `website/docs/geo-access/which-case.mdx`; copy-paste AI prompts sit in `README.md` before each section's manual steps.
 
 ## Session start
 
 1. `aw-memory boot --task "<task>"` (or `~/.agents/bin/aw-memory`), then the docs it cites.
 2. [docs/state.md](docs/state.md) — what exists, invariants, next action. Geo access:
-   [docs/geo-access.md](docs/geo-access.md); AI prompts: [README.md](../README.md).
+   [website/docs/geo-access/which-case.mdx](website/docs/geo-access/which-case.mdx); AI prompts: [README.md](../README.md).
 3. [docs/plan.md](docs/plan.md) — the phase and slice you are working on.
-4. [docs/hazards.md](docs/hazards.md) and [docs/external-facts.md](docs/external-facts.md) before
+4. [website/docs/contributing/hazards.md](website/docs/contributing/hazards.md) and [website/docs/contributing/external-facts.md](website/docs/contributing/external-facts.md) before
    touching keys, orders or SDK calls.
 
 ## Defining constraints
@@ -29,7 +29,7 @@ Guide: `docs/geo-access.md`; copy-paste AI prompts sit in `README.md` before eac
   proxy, or VPS in an allowed region); the app never blocks, and `NODE_USE_ENV_PROXY=1` with
   `HTTPS_PROXY` is the supported proxy route (no proxy code inside the app).
 - **Keep geo docs current.** When Polymarket's restricted list or cheapest VPS options change,
-  update `docs/geo-access.md` and `README.md` together. Never claim a
+  update the geo pages under `website/docs/geo-access/` (and `website/docs/contributing/external-facts.md`); README carries no geo steps of its own. Never claim a
   region is allowed without checking `https://polymarket.com/api/geoblock` or `npm run doctor`.
 - **Pinned SDK.** `@polymarket/client` stays at an exact version; upgrades are their own change.
 - Runtime is Node 24 (`nvm use`).

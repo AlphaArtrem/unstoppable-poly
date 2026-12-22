@@ -1,4 +1,9 @@
-# External Facts
+---
+sidebar_position: 5
+title: External facts
+---
+
+# External facts
 
 Every fact this project depends on that lives outside the repo. Each entry has a source, the
 date it was checked, and a grade:

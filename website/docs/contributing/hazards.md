@@ -1,3 +1,8 @@
+---
+sidebar_position: 9
+title: Hazards
+---
+
 # Hazards
 
 Failure modes for this project. Entries marked **Prediction** have not happened yet; they are
@@ -25,7 +30,7 @@ the same.
 
 ## H3 — Order rejected by the venue because of jurisdiction (Lesson, 2026-12-20)
 
-The CLOB judges the connection's location. Geoblock's `blocked` flag is a website rule (F1, F3).
+The CLOB judges the connection's location. Geoblock's `blocked` flag is a website rule ([F1, F3](./external-facts.md)).
 The app previously gated by the API jurisdiction table and `fetchClosedOnlyMode`; on 2026-12-20
 the user asked for app-side gating to be removed so both sides are always offered from any
 country. The CLOB remains the final authority: a restricted connection can still get a venue
@@ -64,7 +69,7 @@ Guard: after a fill, show "settling" until `waitForOrderFillSettlement` returns,
 `@polymarket/client` is pre-1.0 and ships weekly (F8). A caret range upgrades silently into a
 breaking minor.
 
-Guard: pin the exact version. Upgrades are their own change, with external-facts updated.
+Guard: pin the exact version. Upgrades are their own change, with [external facts](./external-facts.md) updated.
 
 ## H8 — Fat-finger order (Prediction)
 
@@ -80,7 +85,7 @@ and outcome; no one-click trading in v1.
 What happened: the first **Enable trading** click returned `UPSTREAM_ERROR`. The server log showed
 only `RequestRejectedError`. With the rejection's status and message logged, it was
 `JSON-RPC request to https://polygon.drpc.org failed with status 400`: the free dRPC tier refuses
-batches over 10 requests (external-facts F14g). After switching the RPC, the next failure was the
+batches over 10 requests ([F14g](./external-facts.md)). After switching the RPC, the next failure was the
 missing Relayer API key (F14f). Nothing was submitted on-chain by either attempt.
 
 Fix: `POLYGON_RPC_URL` (default publicnode) is passed to the SDK; `POLYMARKET_RELAYER_API_KEY`
@@ -95,7 +100,7 @@ Ending soon showed `doge-updown-15m-*`. Settled sub-markets (price 1, not yet cl
 headlined some rows at 100¢.
 
 Fix: New and Ending exclude Polymarket's `hide-from-new` and `recurring` tags upstream
-(external-facts F25), with the slug/series filter kept as a safety net; top outcomes skip closed
+([F25](./external-facts.md)), with the slug/series filter kept as a safety net; top outcomes skip closed
 sub-markets and ones priced exactly 0 or 1. Regression tests cover all three.
 
 ## H11 — Dashboard lists silently empty (Lesson, 2026-11-14)
@@ -196,7 +201,7 @@ Port 3737 open in the security group, a readable `.env.local`, or a VPS region t
 on the API (US, UK, DE, FR, IT, SG, AU, CA, BR, …), so buys are refused. **Guard:** loopback
 bind, SSH tunnel only, a security group that allows 22 only, `chmod 600`, and `npm run doctor`
 on the VPS to confirm the geoblock country is API-open (Ireland `eu-west-1`, Stockholm,
-Amsterdam, Helsinki, …). See H3 and `docs/geo-access.md` section 4.
+Amsterdam, Helsinki, …). See H3 and [VPS in an allowed region](../geo-access/vps.mdx).
 
 ## H27 — Proxy env set in `.env.local` instead of the shell (Prediction)
 
@@ -204,7 +209,7 @@ Node reads `NODE_USE_ENV_PROXY` / `HTTPS_PROXY` when the process starts, before 
 `.env.local`; putting them in `.env.local` silently leaves traffic direct, so the venue still
 sees the close-only IP. Also `NODE_USE_ENV_PROXY` needs Node 24+ and an HTTP(S) proxy, not a
 bare SOCKS proxy. **Guard:** export them in the shell or systemd `Environment=`, verify the exit
-with `npm run doctor` (`geoblock` country), then start the app. See `docs/geo-access.md` §3.
+with `npm run doctor` (`geoblock` country), then start the app. See [Local HTTP proxy](../geo-access/local-proxy.mdx).
 
 ## H24 — Withdrawal to the wrong address or chain (Prediction)
 

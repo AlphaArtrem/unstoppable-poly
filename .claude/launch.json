@@ -9,6 +9,35 @@
         "dev"
       ],
       "port": 3000
+    },
+    {
+      "name": "dev-preview",
+      "runtimeExecutable": "npx",
+      "runtimeArgs": [
+        "next",
+        "dev",
+        "-H",
+        "127.0.0.1",
+        "-p",
+        "3741"
+      ],
+      "port": 3741
+    },
+    {
+      "name": "docs-preview",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "--prefix",
+        "website",
+        "run",
+        "serve",
+        "--",
+        "--port",
+        "3742",
+        "--host",
+        "127.0.0.1"
+      ],
+      "port": 3742
     }
   ]
 }

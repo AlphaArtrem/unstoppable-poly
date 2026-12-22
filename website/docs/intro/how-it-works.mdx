@@ -1,0 +1,29 @@
+---
+sidebar_position: 2
+title: How it works
+---
+
+# How it works
+
+Your browser only ever talks to the local server on `127.0.0.1`. The server holds the session or
+key, signs through the official SDK and talks to Polymarket. What decides whether an order is
+accepted is the **egress IP of the machine running the server**.
+
+```mermaid
+flowchart LR
+  B[Browser] -->|127.0.0.1:3737| S[USP server]
+  S -->|official SDK| E{Egress IP}
+  E -->|direct| C[Polymarket CLOB]
+  E -->|VPN or HTTPS_PROXY| C
+  V[VPS in an allowed region] -.->|SSH tunnel to 127.0.0.1| B
+  V -->|its own IP| C
+```
+
+- **Local run:** the egress is your computer's IP, or a VPN, or an HTTP proxy you give the Node
+  process (`NODE_USE_ENV_PROXY=1` + `HTTPS_PROXY`).
+- **VPS run:** the egress is the VPS's IP; you reach the server through an SSH tunnel, so it still
+  binds to loopback and is never exposed to the internet.
+- **The app never gates by country.** Buy and Sell are always offered and the CLOB decides. If it
+  refuses, the ticket shows the venue error (`VENUE_*`).
+
+Pick your path in [Which case are you in?](../geo-access/which-case.mdx).

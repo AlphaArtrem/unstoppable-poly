@@ -1,0 +1,23 @@
+---
+sidebar_position: 1
+title: One-prompt setup (AI)
+---
+
+import AIPrompt from '@site/src/components/AIPrompt';
+import oneShot from '!!raw-loader!@site/prompts/one-shot.md';
+
+# One-prompt setup (AI)
+
+Clone the repository, open it in your assistant and paste this prompt. It sets everything up,
+checks your location and walks you through the first steps. It never places an order.
+
+```bash
+git clone https://github.com/AlphaArtrem/unstoppable-poly.git
+cd unstoppable-poly
+```
+
+<AIPrompt title="Set up Unstoppable Poly end-to-end" agents="Claude Code, Cursor, Codex, OpenCode, Antigravity">
+{oneShot}
+</AIPrompt>
+
+Prefer to do it yourself? See [Manual setup in 5 minutes](./manual-setup.md).

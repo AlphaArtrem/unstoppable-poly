@@ -1,0 +1,16 @@
+---
+sidebar_position: 3
+title: Update and verify with AI
+---
+
+import AIPrompt from '@site/src/components/AIPrompt';
+import maintain from '!!raw-loader!@site/prompts/maintain.md';
+
+# Update, verify and troubleshoot with AI
+
+<AIPrompt title="Update, verify and troubleshoot" agents="Claude Code, Cursor, Codex, OpenCode">
+{maintain}
+</AIPrompt>
+
+The prompts keep the safety rules: the assistant never places, signs or submits a live order, and
+never prints secrets.

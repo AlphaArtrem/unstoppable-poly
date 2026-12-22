@@ -6,9 +6,14 @@ import { ShortcutsProvider } from "@/components/shortcuts/ShortcutsProvider";
 import { Header } from "@/components/Header";
 import { WalletProvider } from "@/components/wallet/WalletProvider";
 import { getAccountMode } from "@/server/account/context";
+import { APP_DESCRIPTION, APP_NAME, APP_SHORT_NAME } from "@/lib/brand";
 import "./globals.css";
 
-export const metadata: Metadata = { title: "Polymarket Terminal" };
+export const metadata: Metadata = {
+  title: { default: APP_NAME, template: `%s · ${APP_SHORT_NAME}` },
+  description: APP_DESCRIPTION,
+  applicationName: APP_NAME,
+};
 
 // Mode comes from the env at request time; the page is dynamic because of it.
 export const dynamic = "force-dynamic";

@@ -6,7 +6,7 @@ location. The app never gates by country; the CLOB decides by the egress IP. Sup
 local run where the API is open (including frontend-only IE/JP/NL/KR), system VPN, Node env
 proxy (`NODE_USE_ENV_PROXY=1` + `HTTPS_PROXY` in the shell), or a cheap VPS in an API-open
 region (Oracle Always Free, Vultr $3.50, Lightsail $5 `eu-west-1`). Guide:
-[geo-access.md](geo-access.md); AI prompts sit in README before each section.
+[geo-access](../website/docs/geo-access/which-case.mdx); AI prompts sit in README before each section.
 All phases are built; [state.md](state.md) says what exists. **Phases 0–11 are done; no
 further phase is planned.**
 

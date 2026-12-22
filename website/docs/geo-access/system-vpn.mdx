@@ -1,0 +1,39 @@
+---
+sidebar_position: 2
+title: System VPN
+---
+
+import AIPrompt from '@site/src/components/AIPrompt';
+import vpn from '!!raw-loader!@site/prompts/system-vpn.md';
+
+# Local run through a system VPN
+
+A **system-wide VPN** (WireGuard, OpenVPN, a commercial VPN app, or a Tailscale exit node in an
+allowed country) is the simplest route when your own country is close-only or blocked.
+
+<AIPrompt title="Run through a system VPN" agents="Claude Code, Cursor, Codex, OpenCode">
+{vpn}
+</AIPrompt>
+
+Manual:
+
+1. Connect the VPN and pick an exit in an allowed country (for example Ireland, Finland, Sweden,
+   the Netherlands, Japan, South Korea; verify with the geoblock endpoint).
+2. Check the exit before starting the app:
+
+   ```bash
+   curl -s https://polymarket.com/api/geoblock
+   # expect country in an API-open region
+   ```
+
+3. Start the terminal normally (`npm run start`). Only the server's outbound calls to
+   Polymarket matter; the browser talks to `127.0.0.1:3737`, so it does not need to be
+   proxied separately.
+4. Keep the VPN connected while the app runs, including while automation rules run (key mode).
+   If the VPN drops, the app keeps working with the direct IP; new orders may be refused by the
+   venue until the exit is back.
+
+If you use split tunnelling, route Polymarket's hosts (`polymarket.com`,
+`clob.polymarket.com`, `gamma-api.polymarket.com`, `data-api.polymarket.com`,
+`bridge.polymarket.com`, `*.polymarket.com`) through the tunnel, or simply route the whole
+machine while trading.

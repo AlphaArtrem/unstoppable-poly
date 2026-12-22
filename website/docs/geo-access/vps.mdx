@@ -1,0 +1,43 @@
+---
+sidebar_position: 4
+title: VPS in an allowed region
+---
+
+import AIPrompt from '@site/src/components/AIPrompt';
+import vps from '!!raw-loader!@site/prompts/vps-deploy.md';
+
+# Run on a VPS in an allowed region
+
+Use a VPS when you want the terminal (and automation) to keep running while your computer is
+off, or when you want a fixed egress IP in an allowed country. The VPS runs the server; you
+reach it through an SSH tunnel from your computer, so the app still binds to `127.0.0.1` and is
+never exposed to the internet. Running it on a VPS in an allowed region is a supported way to
+trade from a restricted location (you are responsible for Polymarket's terms and your local
+rules).
+
+<AIPrompt title="Deploy on a VPS" agents="Claude Code, Cursor, Codex, OpenCode">
+{vps}
+</AIPrompt>
+
+## Choosing a region (the important part)
+
+Polymarket sees the VPS's IP address, not yours. Pick a region whose **country is API-allowed**.
+Do not pick by price alone:
+
+- **Allowed (API open):** Ireland (frontend-only restricted, API open), Finland, Sweden,
+  Switzerland, Spain, Portugal, Norway, Denmark, Austria, Czechia, Estonia, Latvia, Lithuania,
+  Romania, Bulgaria, Greece, Hungary, Croatia, and other countries not on Polymarket's
+  restricted list. Ireland is the closest to Polymarket's `eu-west-2` servers per their docs.
+- **Frontend-only (API open):** Ireland, Japan, Netherlands, South Korea (Malta for sports).
+- **Close-only on the API (avoid):** United States, United Kingdom, Germany, France, Italy,
+  Poland, Slovakia, Slovenia, Singapore, Australia, Canada (some provinces), Brazil,
+  Argentina, New Zealand, Thailand, Taiwan, and the rest of the close-only list (F2).
+- **Blocked completely (avoid):** Iran, Syria, Cuba, North Korea, Crimea/Donetsk/Luhansk.
+
+Confirm the chosen region before committing by running `npm run doctor` on the VPS (or
+`curl -s https://polymarket.com/api/geoblock` there) and checking `country` / `close-only mode`.
+If `country` is close-only, recreate the instance in another allowed region, or route the VPS
+through a [proxy](./vps-via-proxy.mdx); changing region is usually simpler and cheaper.
+
+Prices and plans: [Providers and costs](./providers-costs.md). Step-by-step (user, systemd unit,
+SSH tunnel, updating): [VPS deployment](../server/vps-deployment.mdx).
