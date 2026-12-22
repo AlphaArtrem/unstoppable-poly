@@ -1,0 +1,78 @@
+---
+sidebar_position: 1
+title: Which case are you in?
+---
+
+import AIPrompt from '@site/src/components/AIPrompt';
+import geoCheck from '!!raw-loader!@site/prompts/geo-check.md';
+
+# Geo access: which case are you in?
+
+The project's main goal is to let anyone reach Polymarket's prediction markets from any
+location. The app itself never blocks or restricts trading by country: Buy and Sell are always
+offered. What decides whether an order is accepted is **the IP address of the machine that talks
+to Polymarket's API**. In a local run, that is your computer's egress IP (or a proxy you give
+the Node process); on a VPS, it is the VPS's IP.
+
+<AIPrompt title="Check my location and tell me which path to take" agents="Claude Code, Cursor, Codex, OpenCode">
+{geoCheck}
+</AIPrompt>
+
+Manual check. Polymarket restricts **API** trading in many countries, not only the website. Check
+what Polymarket sees from your connection:
+
+```bash
+curl -s https://polymarket.com/api/geoblock    # { blocked, ip, country, region }
+npm run doctor                                  # read-only: geoblock country + close-only mode
+```
+
+| Your situation | What works | What to do |
+| - | - | - |
+| Your country is allowed on both the website and the API | Out of the box | Run locally, nothing else. |
+| Frontend-only restriction (IE, JP, NL, KR; MT for sports) | Out of the box | Run locally. The website blocks the browser, but this app calls the API directly, and the API is open for these countries ([F3](../contributing/external-facts.md)). |
+| API close-only or blocked (US, GB, AR, AU, CA, DE, FR, IT, SG, BR, ...) | Needs an allowed egress IP | Use a [VPN](./system-vpn.mdx) on your machine, route only this app through an [HTTP proxy](./local-proxy.mdx), or run on a [VPS in an allowed region](./vps.mdx). You can still **sell/close** positions from a close-only IP; you need the allowed IP to **buy/open**. |
+| OFAC-sanctioned (IR, SY, CU, KP, Crimea/Donetsk/Luhansk) | Needs an allowed egress IP | Same as above: VPN, proxy or VPS outside the blocked region. |
+
+:::note
+Polymarket's CLOB remains the final authority. The app does not gate by detected country, so a
+restricted connection may still get a `VENUE_*` refusal at placement time. This is the app
+surfacing the venue's answer, not an app-side block.
+
+**Terms and risk.** Using a VPN, proxy or VPS to reach Polymarket is your own decision and
+responsibility; check Polymarket's terms and the rules that apply to you. This project is not
+affiliated with Polymarket.
+:::
+
+The current restricted list lives in Polymarket's docs: [docs.polymarket.com/developers/CLOB/geoblock](https://docs.polymarket.com/developers/CLOB/geoblock)
+(also recorded as F1-F3 and F48 in [External facts](../contributing/external-facts.md)).
+Polymarket's primary servers are in `eu-west-2` (London); their docs name `eu-west-1` (Ireland) as
+the closest non-georestricted region. Ireland is frontend-only restricted, so its API is open (F3).
+
+## Out of the box (no VPN, no VPS)
+
+This is the normal local setup in [Install and run locally](../setup/install-and-run.mdx). Nothing
+to configure.
+
+```bash
+nvm install 24 && nvm use
+npm ci
+cp .env.example .env.local && chmod 600 .env.local
+npm run build && npm run start        # http://127.0.0.1:3737
+```
+
+If `country` is allowed by the API (or frontend-only like IE/JP/NL/KR), you are done.
+
+## Verification checklist
+
+1. `curl -s https://polymarket.com/api/geoblock`, or `npm run doctor`, shows an API-open
+   country (or `close-only mode: false`).
+2. `npm run doctor` prints the wallet type, addresses, pUSD balance and `close-only mode`.
+3. Open `http://127.0.0.1:3737` (or the tunnel) and connect/sign in.
+4. Place a **5-share limit BUY well below the best bid** on a liquid event (so it cannot fill),
+   see it in Open orders, cancel it.
+5. Only then try a small market order or a Sell.
+6. From a close-only IP (for example without VPN), a Buy is offered by the app but the venue
+   may reject it; a Sell of held shares can still work. With the allowed egress, a Buy is
+   accepted.
+
+If something fails, see [Geo and venue rejections](../troubleshooting/geo-venue-rejections.md).

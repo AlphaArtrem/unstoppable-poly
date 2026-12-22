@@ -1,0 +1,30 @@
+name: Geo access report
+description: Report how Polymarket access works from a country or VPS region
+labels: [geo-access]
+body:
+  - type: input
+    id: location
+    attributes:
+      label: Country or VPS region
+    validations:
+      required: true
+  - type: input
+    id: provider
+    attributes:
+      label: Provider (ISP, VPN or VPS)
+    validations:
+      required: true
+  - type: textarea
+    id: geoblock
+    attributes:
+      label: Result of https://polymarket.com/api/geoblock
+      render: json
+    validations:
+      required: true
+  - type: dropdown
+    id: outcome
+    attributes:
+      label: Outcome
+      options: [Works, Close-only, Blocked]
+    validations:
+      required: true

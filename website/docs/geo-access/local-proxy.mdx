@@ -1,0 +1,50 @@
+---
+sidebar_position: 3
+title: Local HTTP proxy
+---
+
+import AIPrompt from '@site/src/components/AIPrompt';
+import proxy from '!!raw-loader!@site/prompts/local-proxy.md';
+
+# Local run through a proxy (no system-wide VPN)
+
+Node 24 has a built-in env-proxy mode: when `NODE_USE_ENV_PROXY=1` is set **before the
+process starts**, its `fetch` uses `HTTPS_PROXY` / `HTTP_PROXY` (and honours `NO_PROXY`).
+The app's SDK client and bridge calls all go through global `fetch`, so this routes all
+Polymarket traffic without a system-wide VPN. Verified on Node 24.22.3 and 26.15.0 with a
+local HTTP CONNECT proxy (F47). There is no proxy code inside the app.
+
+<AIPrompt title="Run through a local HTTP proxy" agents="Claude Code, Cursor, Codex, OpenCode">
+{proxy}
+</AIPrompt>
+
+Manual:
+
+```bash
+# Example: a local HTTP proxy on 127.0.0.1:7890 (Clash, Mihomo, an SSH -D + converter, etc.)
+export HTTPS_PROXY=http://127.0.0.1:7890
+export HTTP_PROXY=http://127.0.0.1:7890
+export NO_PROXY=127.0.0.1,localhost
+export NODE_USE_ENV_PROXY=1
+
+npm run doctor          # should print the proxy exit's country
+npm run start           # http://127.0.0.1:3737
+```
+
+Or as one line for the server only:
+
+```bash
+HTTPS_PROXY=http://127.0.0.1:7890 HTTP_PROXY=http://127.0.0.1:7890 \
+  NO_PROXY=127.0.0.1,localhost NODE_USE_ENV_PROXY=1 npm run start
+```
+
+Notes:
+
+- Set the variables in the **shell environment**, not in `.env.local`: Next.js loads
+  `.env.local` after Node has already read the proxy settings. (Putting them in `.env.local`
+  will not enable the env proxy.)
+- `--use-env-proxy` on the Node command line is the flag equivalent of `NODE_USE_ENV_PROXY=1`.
+- Node's env proxy expects an **HTTP(S) proxy** (it sends `CONNECT host:443`). A bare SOCKS
+  proxy needs a local HTTP proxy in front of it, or use a [system VPN](./system-vpn.mdx) instead.
+- `NO_PROXY=127.0.0.1,localhost` keeps the app's own loopback traffic out of the proxy.
+- With the proxy set, `npm run doctor` and the app both use the same egress.

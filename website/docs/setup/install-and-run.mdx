@@ -1,0 +1,28 @@
+---
+sidebar_position: 1
+title: Install and run locally
+---
+
+import AIPrompt from '@site/src/components/AIPrompt';
+import localInstall from '!!raw-loader!@site/prompts/local-install.md';
+
+# Install and run locally
+
+You need a Polymarket account, or a wallet you are happy to trade from as a plain account. The
+terminal trades as that account; it does not create one.
+
+<AIPrompt title="Local install, browser-wallet mode" agents="Claude Code, Cursor, Codex, OpenCode">
+{localInstall}
+</AIPrompt>
+
+Manual:
+
+```bash
+nvm install 24 && nvm use      # Node 24 is required by the SDK
+npm ci
+cp .env.example .env.local     # .env.local is git-ignored; never commit it
+chmod 600 .env.local
+npm run build && npm run start # http://127.0.0.1:3737
+```
+
+`npm run dev` also works for development. Then pick how you sign: [Signing](./signing.mdx).

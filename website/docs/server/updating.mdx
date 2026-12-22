@@ -1,0 +1,22 @@
+---
+sidebar_position: 2
+title: Updating
+---
+
+import AIPrompt from '@site/src/components/AIPrompt';
+import maintain from '!!raw-loader!@site/prompts/maintain.md';
+
+# Updating
+
+Update later:
+
+```bash
+cd ~/app && git pull && npm ci && npm run build && sudo systemctl restart usp
+```
+
+Wallet sessions end on restart; reconnect. Automation (key mode only) resumes paused after every
+restart; resume it on `/automation`.
+
+<AIPrompt title="Update, verify and troubleshoot with AI" agents="Claude Code, Cursor, Codex, OpenCode">
+{maintain}
+</AIPrompt>

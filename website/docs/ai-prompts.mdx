@@ -1,0 +1,31 @@
+---
+sidebar_position: 0
+title: All AI prompts
+---
+
+import AIPrompt from '@site/src/components/AIPrompt';
+import geoCheck from '!!raw-loader!@site/prompts/geo-check.md';
+import systemVpn from '!!raw-loader!@site/prompts/system-vpn.md';
+import localProxy from '!!raw-loader!@site/prompts/local-proxy.md';
+import vpsDeploy from '!!raw-loader!@site/prompts/vps-deploy.md';
+import vpsViaProxy from '!!raw-loader!@site/prompts/vps-via-proxy.md';
+import localInstall from '!!raw-loader!@site/prompts/local-install.md';
+import keyMode from '!!raw-loader!@site/prompts/key-mode.md';
+import maintain from '!!raw-loader!@site/prompts/maintain.md';
+import oneShot from '!!raw-loader!@site/prompts/one-shot.md';
+
+# All AI prompts
+
+Copy-paste prompts for an AI coding assistant (Claude Code, Cursor, Codex, OpenCode, Antigravity,
+...). Each one keeps the safety rules: the assistant never places, signs or submits a live order,
+and never prints secrets.
+
+<AIPrompt title="Set up Unstoppable Poly end-to-end (one-shot)">{oneShot}</AIPrompt>
+<AIPrompt title="Check my location and tell me which path to take">{geoCheck}</AIPrompt>
+<AIPrompt title="System VPN">{systemVpn}</AIPrompt>
+<AIPrompt title="Local HTTP proxy">{localProxy}</AIPrompt>
+<AIPrompt title="Deploy on a VPS">{vpsDeploy}</AIPrompt>
+<AIPrompt title="VPS in a close-only region via proxy">{vpsViaProxy}</AIPrompt>
+<AIPrompt title="Local install, browser-wallet mode">{localInstall}</AIPrompt>
+<AIPrompt title="Key mode (for automation)">{keyMode}</AIPrompt>
+<AIPrompt title="Update, verify and troubleshoot">{maintain}</AIPrompt>

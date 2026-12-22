@@ -1,6 +1,12 @@
 {
-  "name": "local-polymarket",
-  "version": "0.0.0",
+  "name": "unstoppable-poly",
+  "version": "0.1.0",
+  "description": "Unstoppable Poly: a local-first Polymarket trading terminal reachable from any location.",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/AlphaArtrem/unstoppable-poly.git"
+  },
+  "homepage": "https://alphaartrem.github.io/unstoppable-poly/",
   "private": true,
   "license": "MIT",
   "type": "module",
@@ -16,7 +22,10 @@
     "build": "next build",
     "check-bundle": "node scripts/check-bundle.mjs",
     "check": "npm run typecheck && npm run lint && npm run test && npm run build && npm run check-bundle",
-    "doctor": "tsx scripts/doctor.ts"
+    "doctor": "tsx scripts/doctor.ts",
+    "brand": "node scripts/brand-export.mjs",
+    "docs:dev": "npm --prefix website run start",
+    "docs:build": "npm --prefix website run build"
   },
   "dependencies": {
     "@polymarket/client": "0.18.0",

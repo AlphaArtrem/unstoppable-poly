@@ -2,7 +2,15 @@
 
 ## Unreleased
 
-- Geo access is the project's main goal. Docs: `docs/geo-access.md` (location cases, system VPN, Node `NODE_USE_ENV_PROXY=1` + `HTTPS_PROXY` local proxy, cheapest VPS options/regions — Oracle Always Free, Vultr $3.50 IPv4, Lightsail $5 `eu-west-1` — and key vs browser-wallet security tradeoffs) README rewritten around the three geo cases and carries copy-paste AI prompts before each section's manual steps.
+## 0.1.0 — 2026-12-22
+
+First public release as Unstoppable Poly (USP).
+
+- Open-source files: `SECURITY.md`, `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, issue and pull request templates, Dependabot config; package renamed `unstoppable-poly` 0.1.0.
+- Docs site (Docusaurus, `website/`, deployed to GitHub Pages): quick start, geo access, setup, funds, usage, server, troubleshooting, security, contributing, FAQ, and an All AI prompts page with copy buttons (prompts live in `website/prompts/`, checked by `tests/docs-prompts.test.ts`). `docs/geo-access.md`, `hazards.md` and `external-facts.md` moved under `website/docs/`. CI workflows added; `npm run docs:dev` / `docs:build`.
+- Brand and icons: mark, hero image, favicon, app icon and social image (`brand/`).
+- Renamed in the docs to Unstoppable Poly (USP); the VPS service and user are now `usp` (a migration section covers `pmterm`).
+- Geo access is the project's main goal. Docs: `website/docs/geo-access/which-case.mdx` (location cases, system VPN, Node `NODE_USE_ENV_PROXY=1` + `HTTPS_PROXY` local proxy, cheapest VPS options/regions — Oracle Always Free, Vultr $3.50 IPv4, Lightsail $5 `eu-west-1` — and key vs browser-wallet security tradeoffs) README rewritten around the three geo cases and carries copy-paste AI prompts before each section's manual steps.
 - Removed app-side jurisdiction gating: both BUY and SELL are offered from any connection; the CLOB decides by IP and venue refusals are shown.
 
 - Fix: Portfolio's Open and Closed positions no longer fail with "Rate limited by Polymarket" on every load. Polymarket's positions API refuses Node's default `User-Agent: node`; SDK requests now send `User-Agent: @polymarket/client/0.18.0` (`src/lib/sdk-fetch.ts`).

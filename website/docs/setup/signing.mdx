@@ -1,0 +1,67 @@
+---
+sidebar_position: 2
+title: "Signing: browser wallet vs key mode"
+---
+
+import AIPrompt from '@site/src/components/AIPrompt';
+import keyMode from '!!raw-loader!@site/prompts/key-mode.md';
+
+# Two ways to sign
+
+<AIPrompt title="Set up key mode (for automation)" agents="Claude Code, Cursor, Codex, OpenCode">
+{keyMode}
+</AIPrompt>
+
+The app is in **key mode** when `POLYMARKET_PRIVATE_KEY` is set and in **wallet mode** when it is
+blank. The two are exclusive: in key mode the Connect button is hidden and
+`POST /api/wallet/session` answers 409 `KEY_MODE`.
+
+## A. Connect a browser wallet (default, recommended; no key on disk)
+
+Leave `POLYMARKET_PRIVATE_KEY` blank, open the app and click **Connect wallet**. Wallets that
+announce themselves through EIP-6963 are listed (MetaMask, Phantom, Rabby, Trust, Coinbase and
+similar extensions; mobile wallets and WalletConnect are not supported). Use Polygon.
+
+- You sign **Sign in to Polymarket** once per session. It proves you own the address and gives
+  the server Polymarket API credentials, which stay in server memory, tied to an HttpOnly
+  SameSite=Strict cookie. It is not a transaction and costs nothing.
+- Later prompts are real: each **order** is a typed-data signature, and each approval or redeem on
+  an EOA account is a transaction that costs POL. Read the prompt; the app shows what it asked for.
+- The server keeps one session (idle 12 h, at most 24 h). A restart ends it; reconnect. If you
+  close the tab mid-order, the server may still post it: check Open orders before retrying.
+- Rejecting a prompt shows "Request rejected in the wallet." and changes nothing.
+- **Best for:** local use, and any VPS (the key never leaves your computer). It works through the
+  SSH tunnel: the extension signs locally, the VPS relays.
+- **Pros:** no key on disk or on the server; you approve every order; a compromised server only
+  exposes the session. **Cons:** a prompt per action; the extension must be on the machine you
+  browse from; **automation (TP/SL, TWAP) does not work**; a restart or 24 h ends the session;
+  mobile/WalletConnect not supported.
+
+## B. Server key (key mode)
+
+Set `POLYMARKET_PRIVATE_KEY` (`0x` + 64 hex) in `.env.local`. The server signs everything and the
+key never reaches the browser. The account wallet is found automatically from the key;
+`POLYMARKET_WALLET_ADDRESS` is only an optional override. **Automation (take-profit, stop-loss,
+TWAP) needs this mode**, because it runs while no browser is connected.
+
+- **Safety:** use a **dedicated trading wallet** with a low balance (not your main wallet), keep
+  `MAX_ORDER_USDC` low, keep `.env.local` `chmod 600` and git-ignored, never use `NEXT_PUBLIC_`,
+  never print or commit the key. `npm run check` greps the client bundle for the key and relayer
+  key. On a VPS, prefer wallet mode; if you use a key there, the server can place orders without
+  a prompt (especially with `AUTOMATION_ENABLED=true`) and a compromised server can drain that
+  wallet. A leaked key cannot be revoked: move funds. See [Key handling](../security/key-handling.md).
+- **Pros:** unattended automation; works headless; no wallet prompt per order; survives restart.
+  **Cons:** the secret lives on the machine; the server can trade without asking; compromise means
+  loss of that wallet's funds; restart needed after changing the key.
+
+## Quick comparison
+
+| | Browser wallet (wallet mode) | Private key (key mode) |
+| - | - | - |
+| Key on disk / server | No | Yes, `.env.local` (`chmod 600`) |
+| Prompt per order | Yes (extension) | No (server signs) |
+| Automation (TP/SL, TWAP) | No | Yes (opt-in `AUTOMATION_ENABLED=true`) |
+| Survives server restart | Reconnect | Yes |
+| VPS friendly | Best (no key on VPS) | OK with a dedicated low-balance wallet |
+| Blast radius if server compromised | Session only (24 h at most) | The key's wallet |
+| Setup effort | Connect once | Export/import key into `.env.local` |

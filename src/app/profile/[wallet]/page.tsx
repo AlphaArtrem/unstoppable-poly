@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { ProfilePage } from "@/components/people/ProfileView";
 
-export const metadata: Metadata = { title: "Profile · Polymarket Terminal" };
+export const metadata: Metadata = { title: "Profile" };
 
 export default async function Page({ params }: { params: Promise<{ wallet: string }> }) {
   const { wallet } = await params;
