@@ -22,7 +22,7 @@ npm run docs:dev   # docs site
 - **Pinned SDK.** `@polymarket/client` stays at an exact version; upgrades are their own change.
 - Update docs and `CHANGELOG.md` with behavior changes. Never include secrets in issues or PRs.
 
-More detail: https://alphaartrem.github.io/unstoppable-poly/docs/contributing/dev-setup
+More detail: https://alphaartrem.github.io/unstoppable-poly/contributing/dev-setup
 
 ## Mnema (optional)
 

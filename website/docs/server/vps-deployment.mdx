@@ -24,6 +24,9 @@ region matters more than the price.
 
    ```bash
    sudo adduser --disabled-password usp
+   # let your SSH key log in as usp (needed for the tunnel in step 5)
+   sudo install -d -m 700 -o usp -g usp /home/usp/.ssh
+   sudo install -m 600 -o usp -g usp ~/.ssh/authorized_keys /home/usp/.ssh/authorized_keys
    sudo -iu usp
    # install nvm (see nvm's README), then:
    nvm install 24 && nvm use 24

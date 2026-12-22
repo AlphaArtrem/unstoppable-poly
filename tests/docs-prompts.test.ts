@@ -28,4 +28,19 @@ describe("AI prompts", () => {
       expect(text).toContain("Unstoppable Poly");
     }
   });
+
+  // A private key must never pass through the assistant's chat or output.
+  it.each(prompts)("$name never routes a private key through the chat", ({ text }) => {
+    const lower = text.toLowerCase();
+    expect(lower).not.toMatch(/ask me to paste/);
+    if (/private key|polymarket_private_key|key mode/.test(lower)) {
+      expect(lower).toContain("never paste it into this chat");
+    }
+  });
+
+  it("README one-shot prompt is the same text as website/prompts/one-shot.md", () => {
+    const readme = readFileSync(join(process.cwd(), "README.md"), "utf8");
+    const block = readme.match(/Paste this:\n\n```text\n([\s\S]*?)```/)?.[1];
+    expect(block).toBe(readFileSync(join(dir, "one-shot.md"), "utf8"));
+  });
 });

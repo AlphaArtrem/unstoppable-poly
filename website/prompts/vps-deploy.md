@@ -5,12 +5,13 @@ Amsterdam / Helsinki; avoid US, UK, Germany, France, Italy, Singapore, Australia
 Host: <user@ip or ssh alias>. I will approve SSH/sudo steps.
 
 1. Firewall/security group: inbound ONLY TCP 22 (from my IP if possible). Never open 3737.
-2. On the host: create user `usp`, install nvm + Node 24, clone
+2. On the host: create user `usp`, copy my SSH public key to /home/usp/.ssh/authorized_keys
+   (dir 700, file 600, owned by usp) so the tunnel works, install nvm + Node 24, clone
    https://github.com/AlphaArtrem/unstoppable-poly.git to /home/usp/app, `npm ci`,
    `npm run build`, `cp .env.example .env.local && chmod 600 .env.local`.
    If RAM is 512 MB, add 1-2 GB swap before building.
-3. Signing mode: <wallet mode (recommended, leave POLYMARKET_PRIVATE_KEY blank) | key mode (I will
-   paste a dedicated low-balance key)>. Set MAX_ORDER_USDC=25.
+3. Signing mode: <wallet mode (recommended, leave POLYMARKET_PRIVATE_KEY blank) | key mode (dedicated
+   low-balance key)>. I paste the key into .env.local myself; never paste it into this chat, never ask me for it, never read or print it. I edit /home/usp/app/.env.local over SSH myself. Set MAX_ORDER_USDC=25.
 4. Install /etc/systemd/system/usp.service exactly as on https://alphaartrem.github.io/unstoppable-poly/server/vps-deployment
    (User=usp, WorkingDirectory=/home/usp/app, PORT=3737, ExecStart=/bin/bash -lc 'source ~/.nvm/nvm.sh &&
    nvm use 24 >/dev/null && exec npm run start', Restart=on-failure, NoNewPrivileges, PrivateTmp),
