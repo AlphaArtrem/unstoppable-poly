@@ -13,6 +13,14 @@ full recipient address. On confirm the app asks the bridge for a one-off address
 destination and sends your pUSD to it; the bridge swaps it and pays the recipient, usually within
 a minute or two.
 
+![Withdraw dialog: Polygon and USDC selected, recipient address shown in groups, amount 250 pUSD, an estimate of 249.58 USDC after $0.42 fees, and a POL gas note](/img/screenshots/withdraw.png)
+
+1. Open **Portfolio** (or the account menu) and click **Withdraw**.
+2. Pick the **network** and **token** the recipient accepts.
+3. Paste the **recipient address**; the grouped copy below it makes it easier to compare.
+4. Enter an **amount** in pUSD (or **Max**) and check the estimate and fees.
+5. Click **Review withdrawal**, check the full recipient address once more, and confirm.
+
 - Check the recipient twice. Transfers cannot be reversed, and an exchange may not accept every
   token on every chain.
 - The trading wallet itself and the zero address are refused. Each token has a minimum ($2, or $3
