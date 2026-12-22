@@ -7,7 +7,7 @@ title: Architecture and folder map
 
 ```mermaid
 flowchart TB
-  UI[Browser: React client components] -->|fetch /api/*, no secrets| R[Next.js route handlers on 127.0.0.1]
+  UI[Browser<br/>React, no secrets] --> R[Route handlers<br/>127.0.0.1 only]
   R --> E[src/server/env.ts: validated env, server-only]
   R --> P[src/server: public client + lazy secure client]
   R --> O[src/server/orders: validate + place]
@@ -26,4 +26,4 @@ flowchart TB
 | `brand/` | Logo, hero image and brand rules |
 | `website/` | This documentation site (Docusaurus) |
 
-Middleware (`src/middleware.ts`) enforces the Host/Origin rules.
+The proxy (`src/proxy.ts`) enforces the Host/Origin rules.

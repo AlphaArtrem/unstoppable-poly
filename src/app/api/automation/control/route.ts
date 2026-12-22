@@ -11,7 +11,7 @@ function noStore(res: Response): Response {
   return res;
 }
 
-/** Pause or resume the engine. Same-Origin is enforced by middleware. */
+/** Pause or resume the engine. Same-Origin is enforced by the proxy guard. */
 export async function POST(request: Request) {
   const engine = await requireEngine();
   if (engine instanceof Response) return noStore(engine);

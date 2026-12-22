@@ -31,7 +31,7 @@ npm run doctor                                  # read-only: geoblock country + 
 | Your country is allowed on both the website and the API | Out of the box | Run locally, nothing else. |
 | Frontend-only restriction (IE, JP, NL, KR; MT for sports) | Out of the box | Run locally. The website blocks the browser, but this app calls the API directly, and the API is open for these countries ([F3](../contributing/external-facts.md)). |
 | API close-only or blocked (US, GB, AR, AU, CA, DE, FR, IT, SG, BR, ...) | Needs an allowed egress IP | Use a [VPN](./system-vpn.mdx) on your machine, route only this app through an [HTTP proxy](./local-proxy.mdx), or run on a [VPS in an allowed region](./vps.mdx). You can still **sell/close** positions from a close-only IP; you need the allowed IP to **buy/open**. |
-| OFAC-sanctioned (IR, SY, CU, KP, Crimea/Donetsk/Luhansk) | Needs an allowed egress IP | Same as above: VPN, proxy or VPS outside the blocked region. |
+| OFAC-sanctioned (IR, SY, CU, KP, Crimea/Donetsk/Luhansk) | Not supported | Do not use USP from or for a sanctioned jurisdiction. Sanctions law applies to you whatever IP you connect from. |
 
 :::note
 Polymarket's CLOB remains the final authority. The app does not gate by detected country, so a

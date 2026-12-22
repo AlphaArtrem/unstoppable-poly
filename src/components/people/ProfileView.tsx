@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import type { ProfileView as Profile } from "@/lib/discover-types";
+import { topPositions } from "@/lib/profile-positions";
 import { cents, shares, shortDate, usd } from "../market/fmt";
 import { useFetchJson } from "../market/useFetchJson";
 import { ago } from "../market/time";
@@ -23,6 +24,7 @@ export function ProfilePage({ wallet }: { wallet: string }) {
   if (res.loading) return <p className="muted">Loading profile…</p>;
   if (res.error || !res.data) return <p className={styles.empty} role="alert">{res.error ?? "Profile not found"}</p>;
   const p = res.data;
+  const positions = topPositions(p.positions);
   return (
     <div className={styles.page}>
       <section className={`card ${styles.head}`} aria-label="Profile">
@@ -45,12 +47,12 @@ export function ProfilePage({ wallet }: { wallet: string }) {
 
       <section className={`card ${styles.panel}`} aria-label="Top positions">
         <h2 className={styles.sect}>Top positions</h2>
-        {p.positions.length === 0 ? <p className={styles.empty}>No open positions.</p> : (
+        {positions.length === 0 ? <p className={styles.empty}>No open positions with a value above $0.</p> : (
           <div className={styles.scroll}>
             <table className="table-dense">
               <thead><tr><th scope="col">Market</th><th scope="col">Outcome</th><th scope="col" className="num">Shares</th><th scope="col" className="num">Avg</th><th scope="col" className="num">Now</th><th scope="col" className="num">Value</th><th scope="col" className="num">P&amp;L</th></tr></thead>
               <tbody>
-                {p.positions.map((x, i) => (
+                {positions.map((x, i) => (
                   <tr key={`${x.title}-${x.outcome}-${i}`}>
                     <td><EventLink slug={x.eventSlug} title={x.title} /></td>
                     <td>{x.outcome}</td>

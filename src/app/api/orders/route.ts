@@ -14,7 +14,7 @@ export const GET = withAccount(async (request: Request) => {
   return respond(() => getOpenOrders(query.data.cursor));
 });
 
-/** Places one order. Same-Origin is enforced by middleware; the body is re-validated server-side. */
+/** Places one order. Same-Origin is enforced by the proxy guard; the body is re-validated server-side. */
 export const POST = withAccount(async (request: Request) => {
   const json: unknown = await request.json().catch(() => null);
   const body = placeOrderBody.safeParse(json);
@@ -36,7 +36,7 @@ export const POST = withAccount(async (request: Request) => {
 const CONDITION_ID = /^0x[0-9a-fA-F]{64}$/;
 const MAX_MARKETS = 50;
 
-/** Cancels all open orders, or only those in `?conditionIds=` markets. Same-Origin is enforced by middleware. */
+/** Cancels all open orders, or only those in `?conditionIds=` markets. Same-Origin is enforced by the proxy guard. */
 export const DELETE = withAccount(async (request: Request) => {
   const raw = new URL(request.url).searchParams.get("conditionIds");
   let ids: string[] | null = null;

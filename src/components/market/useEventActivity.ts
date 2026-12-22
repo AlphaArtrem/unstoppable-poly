@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import type { ApiErrorBody, Page, PositionDto } from "@/components/dashboard/types";
+import { isTerminalFailure } from "@/components/automation/pollPolicy";
 import type { AutomationStateDTO, RuleDTO } from "@/lib/phase8-types";
 
 /** Keeps only rows whose condition id belongs to this event (case-insensitive). */
@@ -18,14 +19,14 @@ export function rulesForEvent(rules: RuleDTO[], conditionIds: string[]): RuleDTO
 
 const MAX_PAGES = 10;
 
-type Failure = { code: string; message: string };
+type Failure = { code: string; message: string; status?: number };
 
 async function getJson<T>(url: string, signal: AbortSignal): Promise<T> {
   const res = await fetch(url, { signal, cache: "no-store" });
   const body: unknown = await res.json().catch(() => null);
   if (!res.ok) {
     const err = (body as ApiErrorBody | null)?.error;
-    throw { code: err?.code ?? "HTTP_ERROR", message: err?.message ?? `HTTP ${res.status}` } satisfies Failure;
+    throw { code: err?.code ?? "HTTP_ERROR", message: err?.message ?? `HTTP ${res.status}`, status: res.status } satisfies Failure;
   }
   return body as T;
 }
@@ -72,8 +73,14 @@ export function useOpenPositions(refreshToken: number) {
 export function useEventRules(enabled: boolean, conditionIds: string[], refreshToken: number) {
   const [state, setState] = useState<AutomationStateDTO | null>(null);
   const [error, setError] = useState<Failure | null>(null);
+  // A 403 (engine disabled / needs a key) will not clear on refetch: stop asking until `enabled` flips.
+  const halted = useRef(false);
   useEffect(() => {
-    if (!enabled) return;
+    if (!enabled) {
+      halted.current = false;
+      return;
+    }
+    if (halted.current) return;
     const controller = new AbortController();
     getJson<AutomationStateDTO>("/api/automation", controller.signal)
       .then((data) => {
@@ -81,7 +88,10 @@ export function useEventRules(enabled: boolean, conditionIds: string[], refreshT
         setError(null);
       })
       .catch((err: unknown) => {
-        if (!controller.signal.aborted) setError(toFailure(err));
+        if (controller.signal.aborted) return;
+        const failure = toFailure(err);
+        halted.current = isTerminalFailure(failure);
+        setError(failure);
       });
     return () => controller.abort();
   }, [enabled, refreshToken]);

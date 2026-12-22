@@ -4,7 +4,7 @@ import { jsonError } from "@/lib/http";
 
 const port = Number(process.env.PORT) || 3737;
 
-export function middleware(req: NextRequest) {
+export function proxy(req: NextRequest) {
   const decision = decideRequest({
     method: req.method,
     host: req.headers.get("host"),
