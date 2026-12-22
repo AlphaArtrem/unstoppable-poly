@@ -16,7 +16,7 @@ export const GET = withAccount(async () => {
   }
 });
 
-/** Sends pUSD to a fresh bridge address. Same-Origin is enforced by middleware; the dialog confirms first. */
+/** Sends pUSD to a fresh bridge address. Same-Origin is enforced by the proxy guard; the dialog confirms first. */
 export const POST = withAccount(async (request: Request) => {
   const parsed = withdrawRequestSchema.safeParse(await request.json().catch(() => null));
   if (!parsed.success) return jsonError(400, "INVALID_BODY", "Body must be { amount, chainId, tokenAddress, recipient }");

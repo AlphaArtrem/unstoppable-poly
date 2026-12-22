@@ -5,7 +5,7 @@ import { currentSession } from "@/server/wallet/session";
 
 export const dynamic = "force-dynamic";
 
-/** The browser's answer to a pending wallet request. Cookie session required; same-Origin by middleware. */
+/** The browser's answer to a pending wallet request. Cookie session required; same-Origin by the proxy guard. */
 export async function POST(request: Request) {
   const session = await currentSession();
   if (!session) return jsonError(401, "WALLET_NOT_CONNECTED", "Connect a browser wallet first");

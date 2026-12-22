@@ -17,7 +17,7 @@ export const GET = withAccount(async () => {
 });
 
 /**
- * Submits the one-time trading approvals. Takes no body. Same-Origin is enforced by middleware, and
+ * Submits the one-time trading approvals. Takes no body. Same-Origin is enforced by the proxy guard, and
  * the dashboard asks for confirmation before calling this.
  */
 export const POST = withAccount(async () => {

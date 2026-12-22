@@ -11,7 +11,7 @@ const noStore = { headers: { "Cache-Control": "no-store" } };
 const bodySchema = z.object({ conditionId: z.string().regex(/^0x[0-9a-fA-F]{64}$/) }).strict();
 
 /**
- * Redeems the account's resolved positions in one market. Same-Origin is enforced by middleware and
+ * Redeems the account's resolved positions in one market. Same-Origin is enforced by the proxy guard and
  * the dashboard asks for confirmation first.
  */
 export const POST = withAccount(async (request: Request) => {

@@ -19,7 +19,10 @@
 .seg button { font: 600 12px inherit; font-family: inherit; min-height: 30px; padding: 0 12px; border-radius: 7px; border: 0; cursor: pointer; color: var(--muted); background: transparent; }
 .seg button[aria-pressed="true"] { color: var(--text); background: #1e252d; }
 .scroll { overflow-x: auto; max-width: 100%; }
-.table { min-width: 760px; }
+.table { min-width: 720px; }
+/* Long market names truncate so the Status and action columns always stay in view; the card scrolls sideways if still too narrow. */
+.market { display: block; max-width: 340px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 500; }
+.table th:last-child, .table td:last-child { position: sticky; right: 0; background: var(--surface-1); }
 .event { font-size: 11px; }
 .empty { padding: 24px 16px; color: var(--muted); margin: 0; }
 .actions { display: inline-flex; gap: 6px; }

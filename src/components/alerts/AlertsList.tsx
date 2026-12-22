@@ -98,7 +98,7 @@ export function AlertsList() {
                     return (
                       <tr key={a.id}>
                         <td>
-                          <Link href={`/market/${encodeURIComponent(a.eventSlug)}`} style={{ fontWeight: 500 }}>{a.label}</Link>
+                          <Link href={`/market/${encodeURIComponent(a.eventSlug)}`} className={styles.market} title={a.label}>{a.label}</Link>
                         </td>
                         <td>{a.direction === "above" ? "Above" : "Below"}</td>
                         <td className="num">{toCents(a.threshold)}¢</td>

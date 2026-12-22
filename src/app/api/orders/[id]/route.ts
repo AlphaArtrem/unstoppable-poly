@@ -9,7 +9,7 @@ export const dynamic = "force-dynamic";
 
 type Context = { params: Promise<{ id: string }> };
 
-/** Cancels one open order. Same-Origin is enforced by middleware. */
+/** Cancels one open order. Same-Origin is enforced by the proxy guard. */
 export const DELETE = withAccount(async (_request: Request, { params }: Context) => {
   const parsed = cancelParams.safeParse(await params);
   if (!parsed.success) return jsonError(400, "INVALID_ID", "Invalid order id");
