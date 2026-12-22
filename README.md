@@ -39,11 +39,33 @@ geo-access "Which case are you in?" page) and the repository README first. Then:
 
 ## Features
 
-| | |
-| - | - |
-| ![Browse](website/static/img/screenshots/home.png) **Browse.** Trending, new and ending-soon events, categories, search, watchlist. | ![Event page](website/static/img/screenshots/event.png) **Trade.** Price charts, live order book, limit, market and advanced orders. |
-| ![Portfolio](website/static/img/screenshots/portfolio.png) **Portfolio.** Positions, orders, history, CSV export, redeem, cancel-all. | ![Leaderboard](website/static/img/screenshots/leaderboard.png) **Leaderboard.** Public trader rankings and profile pages. |
-| ![Alerts](website/static/img/screenshots/alerts.png) **Alerts.** Price alerts stored only in your browser. | ![Automation](website/static/img/screenshots/automation.png) **Automation.** Take-profit, stop-loss and TWAP rules, off unless you enable it. |
+**Browse.** Trending, new and ending-soon events, categories and a watchlist.
+
+![Browse: trending events with a featured chart](website/static/img/screenshots/home.png)
+
+**Search.** Type any words for a live dropdown of matching events; press Enter for full results. A Polymarket URL, slug or id still jumps straight to it.
+
+![Header search showing matching events as you type](website/static/img/screenshots/search.png)
+
+**Trade.** Price charts, live order book, limit, market and advanced orders.
+
+![Event page with price chart, live order book and trade ticket](website/static/img/screenshots/event.png)
+
+**Portfolio.** Positions, orders, history, CSV export, redeem, cancel-all.
+
+![Portfolio with positions and balances](website/static/img/screenshots/portfolio.png)
+
+**Leaderboard.** Public trader rankings and profile pages.
+
+![Leaderboard of public traders](website/static/img/screenshots/leaderboard.png)
+
+**Alerts.** Price alerts stored only in your browser.
+
+![Price alerts](website/static/img/screenshots/alerts.png)
+
+**Automation.** Take-profit, stop-loss and TWAP rules, off unless you enable it.
+
+![Automation page: rules need the server-held key and stay off unless enabled](website/static/img/screenshots/automation.png)
 
 Keyboard shortcuts (`?`) never place or confirm an order.
 
@@ -51,10 +73,10 @@ Keyboard shortcuts (`?`) never place or confirm an order.
 
 ```mermaid
 flowchart LR
-  B[Browser<br/>127.0.0.1:3737] --> S[USP server<br/>Next.js, loopback only]
-  S -->|official SDK| P[Polymarket APIs]
-  S -.->|your egress: direct, VPN, proxy, VPS| P
-  W[Browser wallet<br/>or key in .env.local] --> S
+  B[Browser] --> S[USP server<br/>127.0.0.1 only]
+  K[Wallet or key] --> S
+  S --> E[Your egress<br/>direct, VPN, proxy, VPS]
+  E --> P[Polymarket APIs]
 ```
 
 The key never leaves the server process (or stays in your wallet). Polymarket decides access by
@@ -83,8 +105,9 @@ Then check your access with `npm run doctor` and read the
 
 ## Contributing and security
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) and [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md). Report
-vulnerabilities privately as described in [SECURITY.md](SECURITY.md). Never paste keys in issues.
+- Contributing: see [CONTRIBUTING.md](CONTRIBUTING.md) and the [Code of Conduct](CODE_OF_CONDUCT.md).
+- Security: report vulnerabilities privately as described in [SECURITY.md](SECURITY.md).
+- Never paste keys or `.env.local` contents in issues, pull requests or chats.
 
 ## Disclaimer
 

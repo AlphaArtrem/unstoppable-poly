@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Fix: Portfolio value now shows positions plus cash, matching its "Positions + cash" breakdown (it showed positions only).
+- Docs: plain-text search (live dropdown, Enter for a results page, URL/slug/id still jumps straight to the event) is documented in the README and docs, with a new Search screenshot.
+- Docs: screenshots re-captured without blur using demo data; the README and gallery show one full-width image per feature instead of tables.
+- Docs: simpler "How it works" and architecture diagrams, a single Changelog title on the docs site, and Contributing and security as separate bullets.
+
 ## 0.1.0 — 2026-12-22
 
 First public release as Unstoppable Poly (USP).

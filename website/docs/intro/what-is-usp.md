@@ -34,10 +34,11 @@ redeem / cancel-all / alerts, advanced orders and browser-wallet signing.
 
 ## What it does
 
-- **Browse** (home page): trending, new and ending-soon events, eight categories, and keyword
+- **Browse** (home page): trending, new and ending-soon events, eight categories, and text
   search, with each event's leading outcomes, 24h volume and end date. No key needed.
-- **Lookup**: paste a Polymarket event URL, slug, or id to jump straight to its markets and live
-  order books.
+- **Search and lookup**: type any words in the header search box (2+ characters) for a live
+  dropdown of matching events; press Enter for a full results page. Paste a Polymarket URL, event
+  or market slug, or id to jump straight to its markets and live order books.
 - **Charts and live data**: price chart per outcome (1H to MAX), order book that updates live,
   and a tape of recent trades; falls back to polling if the live stream drops.
 - **Trade**: limit and market orders with server-side safety checks; your open orders on an event
@@ -61,11 +62,40 @@ New here? Start with [Quick start](../quick-start/one-prompt-setup.mdx).
 
 ## Screenshots
 
-Captured from a local run; account addresses and balances are blurred.
+Captured from a local run with demo data.
 
-| | |
-| - | - |
-| ![Browse: trending events with a featured chart](/img/screenshots/home.png) **Browse** | ![Event page with price chart, live order book and trade ticket](/img/screenshots/event.png) **Event page** |
-| ![Leaderboard of public traders](/img/screenshots/leaderboard.png) **Leaderboard** | ![Public trader profile](/img/screenshots/profile.png) **Trader profile** |
-| ![Portfolio with positions and balances](/img/screenshots/portfolio.png) **Portfolio** | ![Price alerts](/img/screenshots/alerts.png) **Alerts** |
-| ![Automation page, switched off by default](/img/screenshots/automation.png) **Automation** | ![Keyboard shortcuts overlay](/img/screenshots/shortcuts.png) **Shortcuts** |
+**Browse**
+
+![Browse: trending events with a featured chart](/img/screenshots/home.png)
+
+**Search**
+
+![Search: live dropdown of matching events](/img/screenshots/search.png)
+
+**Event page**
+
+![Event page with price chart, live order book and trade ticket](/img/screenshots/event.png)
+
+**Leaderboard**
+
+![Leaderboard of public traders](/img/screenshots/leaderboard.png)
+
+**Trader profile**
+
+![Public trader profile](/img/screenshots/profile.png)
+
+**Portfolio**
+
+![Portfolio with positions and balances](/img/screenshots/portfolio.png)
+
+**Alerts**
+
+![Price alerts](/img/screenshots/alerts.png)
+
+**Automation**
+
+![Automation page: rules need the server-held key and stay off unless enabled](/img/screenshots/automation.png)
+
+**Shortcuts**
+
+![Keyboard shortcuts overlay](/img/screenshots/shortcuts.png)

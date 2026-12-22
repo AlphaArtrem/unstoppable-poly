@@ -11,12 +11,9 @@ accepted is the **egress IP of the machine running the server**.
 
 ```mermaid
 flowchart LR
-  B[Browser] -->|127.0.0.1:3737| S[USP server]
-  S -->|official SDK| E{Egress IP}
-  E -->|direct| C[Polymarket CLOB]
-  E -->|VPN or HTTPS_PROXY| C
-  V[VPS in an allowed region] -.->|SSH tunnel to 127.0.0.1| B
-  V -->|its own IP| C
+  B[Browser] --> S[USP server<br/>your machine or VPS, 127.0.0.1 only]
+  S --> E[Your egress<br/>direct, VPN, proxy, VPS]
+  E --> P[Polymarket CLOB]
 ```
 
 - **Local run:** the egress is your computer's IP, or a VPN, or an HTTP proxy you give the Node

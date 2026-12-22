@@ -2,6 +2,7 @@
 
 import type { ReactNode } from "react";
 import { formatPercent, formatSignedUsd, formatUsd, pnlTone } from "@/lib/format";
+import { portfolioTotal } from "@/lib/portfolio-total";
 import styles from "./dashboard.module.css";
 import { NotConfiguredHint } from "./NotConfiguredHint";
 import type { AccountDto, Page, PositionDto } from "./types";
@@ -58,7 +59,7 @@ export function Summary({ account, positions, extra }: { account: AccountState; 
   return (
     <>
       <section className={styles.summary} aria-label="Summary">
-        <Tile label="Portfolio value" value={formatUsd(data.portfolioValue)} sub={portfolioSub} />
+        <Tile label="Portfolio value" value={formatUsd(portfolioTotal(data.portfolioValue, data.balance))} sub={portfolioSub} />
         <Tile
           label="pUSD balance"
           value={formatUsd(data.balance)}
