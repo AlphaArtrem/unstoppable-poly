@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+## 0.1.0 — 2026-12-22
+
+First public release as Unstoppable Poly (USP).
+
 - Open-source files: `SECURITY.md`, `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, issue and pull request templates, Dependabot config; package renamed `unstoppable-poly` 0.1.0.
 - Docs site (Docusaurus, `website/`, deployed to GitHub Pages): quick start, geo access, setup, funds, usage, server, troubleshooting, security, contributing, FAQ, and an All AI prompts page with copy buttons (prompts live in `website/prompts/`, checked by `tests/docs-prompts.test.ts`). `docs/geo-access.md`, `hazards.md` and `external-facts.md` moved under `website/docs/`. CI workflows added; `npm run docs:dev` / `docs:build`.
 - Brand and icons: mark, hero image, favicon, app icon and social image (`brand/`).
