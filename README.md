@@ -65,7 +65,7 @@ geo-access "Which case are you in?" page) and the repository README first. Then:
 
 **Automation.** Take-profit, stop-loss and TWAP rules, off unless you enable it.
 
-![Automation page: rules need the server-held key and stay off unless enabled](website/static/img/screenshots/automation.png)
+![Automation page: rules page with armed take-profit/stop-loss and TWAP rules](website/static/img/screenshots/automation.png)
 
 Keyboard shortcuts (`?`) never place or confirm an order.
 

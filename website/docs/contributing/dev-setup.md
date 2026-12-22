@@ -20,7 +20,7 @@ Ground rules:
   the SDK. Only you place live orders.
 - **The private key stays in the server process.** No secret behind a `NEXT_PUBLIC_` variable.
   Never print env values.
-- **Loopback only.** Keep the Host/Origin middleware.
+- **Loopback only.** Keep the Host/Origin proxy (`src/proxy.ts`).
 - **No app-side jurisdiction gating.** Both sides are always offered; the CLOB decides by IP. Do not
   re-add geoblock or close-only blocking in the app, and add no proxy code (the supported route is
   Node's `NODE_USE_ENV_PROXY=1` + `HTTPS_PROXY`).

@@ -24,3 +24,31 @@ Open a market (`/market/<event-slug>`), pick a row, and use the ticket on the ri
   the best price at the time you place them.
 - Limit orders can **expire** (1 hour, 1 day, 1 week or a custom time, at least 5 minutes ahead)
   and can be **post-only**: rejected instead of filling immediately against the book.
+
+![Event page with price chart, order book and the Market ticket showing the per-order cap](/img/screenshots/event.png)
+
+## Place a market order
+
+1. Open a market and pick an outcome row.
+2. In the ticket choose **Buy** or **Sell**, then the **Market** tab.
+3. Enter a pUSD amount (Buy) or a number of shares (Sell; **Max** fills what you hold).
+4. Check the average price and estimate under the fields, then click the button to review.
+5. Read the confirmation (question, outcome, side, price, total, trading mode) and confirm. Nothing
+   is sent before this step.
+
+## Place a limit order
+
+1. Choose Buy or Sell, then the **Limit** tab.
+2. Enter a price in cents and a number of shares. The price must sit on the market's tick, and the
+   size must be at least the market minimum (both shown under the form).
+3. Set **Expires**: the default stays open until you cancel it (GTC); a preset or custom time makes
+   it a good-till-date order (GTD, at least 5 minutes ahead).
+4. Tick **Post only** if the order must rest on the book: it is rejected instead of filling at once.
+5. Review and confirm.
+
+![Limit tab of the ticket with price, shares, expiry and the post-only option](/img/screenshots/ticket-limit.png)
+
+## Per-order cap
+
+The ticket footer reads "Max $N per order". `MAX_ORDER_USDC` sets N, and the server rejects any buy
+above it. Change it in `.env.local` and restart.

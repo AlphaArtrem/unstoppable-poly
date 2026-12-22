@@ -2,9 +2,19 @@
 
 ## Unreleased
 
+## 0.1.1 — 2026-12-22
+
+- Docs: sanctioned jurisdictions are not supported; the geo table no longer suggests a VPN for them.
+- Docs: README quick start clones the repo and runs build + start like the docs; "topic categories" instead of a stale count.
 - Fix: Portfolio value now shows positions plus cash, matching its "Positions + cash" breakdown (it showed positions only).
 - Docs: plain-text search (live dropdown, Enter for a results page, URL/slug/id still jumps straight to the event) is documented in the README and docs, with a new Search screenshot.
 - Docs: screenshots re-captured without blur using demo data; the README and gallery show one full-width image per feature instead of tables.
+- Fix: the header no longer wraps at 1280px (it hides the shortcut hint and balance below 1280px).
+- Fix: the alerts table no longer clips its actions.
+- Fix: profile Top positions lists only positions worth more than $0.
+- Fix: automation status is not requested in browser-wallet mode, and polling stops after a refusal.
+- Change: `src/middleware.ts` renamed to `src/proxy.ts` (Next 16 "proxy" convention).
+- Docs: screenshots on every feature page, and step-by-step automation and alerts guides.
 - Docs: simpler "How it works" and architecture diagrams, a single Changelog title on the docs site, and Contributing and security as separate bullets.
 
 ## 0.1.0 — 2026-12-22

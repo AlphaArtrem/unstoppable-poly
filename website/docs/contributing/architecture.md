@@ -26,4 +26,4 @@ flowchart TB
 | `brand/` | Logo, hero image and brand rules |
 | `website/` | This documentation site (Docusaurus) |
 
-Middleware (`src/middleware.ts`) enforces the Host/Origin rules.
+The proxy (`src/proxy.ts`) enforces the Host/Origin rules.

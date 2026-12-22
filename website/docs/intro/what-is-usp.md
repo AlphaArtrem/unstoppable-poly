@@ -94,7 +94,7 @@ Captured from a local run with demo data.
 
 **Automation**
 
-![Automation page: rules need the server-held key and stay off unless enabled](/img/screenshots/automation.png)
+![Automation page: rules page with armed take-profit/stop-loss and TWAP rules](/img/screenshots/automation.png)
 
 **Shortcuts**
 

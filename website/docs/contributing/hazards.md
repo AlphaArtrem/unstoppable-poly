@@ -24,7 +24,7 @@ client bundle for the key's address prefix.
 A dev server on `0.0.0.0` lets anything on the LAN, or a web page via DNS rebinding, call
 `POST /api/orders` and trade with the user's key.
 
-Guard: bind to `127.0.0.1`; middleware rejects requests whose `Host` is not
+Guard: bind to `127.0.0.1`; the proxy (`src/proxy.ts`) rejects requests whose `Host` is not
 `127.0.0.1:<port>` or `localhost:<port>`, and rejects mutating requests whose `Origin` is not
 the same.
 

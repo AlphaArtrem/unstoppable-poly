@@ -16,3 +16,11 @@ title: Browse, search and lookup
 - **Watchlist**: star an event or outcome (browse cards, market header); the Browse sidebar shows
   starred outcomes with live prices and the change since you starred them. Stored only in your
   browser.
+
+The home page shows the markets grid, a featured chart and your watchlist.
+
+![Home page with a markets grid, a featured chart and the watchlist](/img/screenshots/home.png)
+
+Search shows matching events as you type.
+
+![Header search with a live dropdown of matching events](/img/screenshots/search.png)
