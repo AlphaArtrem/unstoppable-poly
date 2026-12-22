@@ -1,6 +1,12 @@
 {
-  "name": "local-polymarket",
-  "version": "0.0.0",
+  "name": "unstoppable-poly",
+  "version": "0.1.0",
+  "description": "Unstoppable Poly: a local-first Polymarket trading terminal reachable from any location.",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/AlphaArtrem/unstoppable-poly.git"
+  },
+  "homepage": "https://alphaartrem.github.io/unstoppable-poly/",
   "private": true,
   "license": "MIT",
   "type": "module",

@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Documentation
+    url: https://alphaartrem.github.io/unstoppable-poly/
+    about: Setup, geo access and troubleshooting guides
+  - name: Report a vulnerability
+    url: https://github.com/AlphaArtrem/unstoppable-poly/security/advisories/new
+    about: Private reporting only; never open a public issue for security problems
