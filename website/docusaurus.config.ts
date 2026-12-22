@@ -65,11 +65,6 @@ const config: Config = {
         { href: repoUrl, label: "GitHub", position: "right" },
       ],
     },
-    footer: {
-      style: "dark",
-      copyright:
-        "Independent project, not affiliated with or endorsed by Polymarket. MIT licensed. No telemetry.",
-    },
     prism: {
       theme: prismThemes.github,
       darkTheme: prismThemes.dracula,
