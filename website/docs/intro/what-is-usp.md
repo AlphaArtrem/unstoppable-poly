@@ -58,3 +58,14 @@ redeem / cancel-all / alerts, advanced orders and browser-wallet signing.
 - **Keyboard shortcuts**: press `?` for the list (see [Keyboard shortcuts](../using/keyboard-shortcuts.md)).
 
 New here? Start with [Quick start](../quick-start/one-prompt-setup.mdx).
+
+## Screenshots
+
+Captured from a local run; account addresses and balances are blurred.
+
+| | |
+| - | - |
+| ![Browse: trending events with a featured chart](/img/screenshots/home.png) **Browse** | ![Event page with price chart, live order book and trade ticket](/img/screenshots/event.png) **Event page** |
+| ![Leaderboard of public traders](/img/screenshots/leaderboard.png) **Leaderboard** | ![Public trader profile](/img/screenshots/profile.png) **Trader profile** |
+| ![Portfolio with positions and balances](/img/screenshots/portfolio.png) **Portfolio** | ![Price alerts](/img/screenshots/alerts.png) **Alerts** |
+| ![Automation page, switched off by default](/img/screenshots/automation.png) **Automation** | ![Keyboard shortcuts overlay](/img/screenshots/shortcuts.png) **Shortcuts** |
