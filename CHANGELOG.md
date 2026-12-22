@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Docs: Deposit, Withdraw and Enable trading guides gain step-by-step instructions and screenshots.
 - Docs: removed the site-wide footer; the disclaimer stays on its own page and in the README.
 
 ## 0.1.1 — 2026-12-22
