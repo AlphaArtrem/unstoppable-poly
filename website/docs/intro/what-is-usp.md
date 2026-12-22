@@ -34,7 +34,7 @@ redeem / cancel-all / alerts, advanced orders and browser-wallet signing.
 
 ## What it does
 
-- **Browse** (home page): trending, new and ending-soon events, eight categories, and text
+- **Browse** (home page): trending, new and ending-soon events, topic categories, and text
   search, with each event's leading outcomes, 24h volume and end date. No key needed.
 - **Search and lookup**: type any words in the header search box (2+ characters) for a live
   dropdown of matching events; press Enter for a full results page. Paste a Polymarket URL, event

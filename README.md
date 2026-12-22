@@ -85,10 +85,11 @@ the IP address it sees, not by anything in the app.
 ## Quick start
 
 ```bash
+git clone https://github.com/AlphaArtrem/unstoppable-poly.git && cd unstoppable-poly
 nvm use            # Node 24
 npm ci
 cp .env.example .env.local   # then edit; chmod 600 .env.local
-npm run dev        # http://127.0.0.1:3737
+npm run build && npm run start   # http://127.0.0.1:3737
 ```
 
 Then check your access with `npm run doctor` and read the
@@ -114,7 +115,7 @@ Then check your access with `npm run doctor` and read the
 This is an independent project, not affiliated with or endorsed by Polymarket. It trades real
 money with your own keys; use it at your own risk. Using a VPN, proxy or VPS in another region
 to reach Polymarket is your own decision — check Polymarket's terms and the rules that apply to
-you.
+you. Do not use USP from or for a sanctioned jurisdiction.
 
 ## License
 
