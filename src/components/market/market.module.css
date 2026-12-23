@@ -87,3 +87,45 @@
 .cd { display: flex; flex-direction: column; align-items: center; gap: 2px; }
 .cd b { font-size: 22px; font-weight: 600; color: var(--text); line-height: 1; letter-spacing: 0.02em; }
 .cd i { font-style: normal; font-size: 9px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+.selectedName:disabled { cursor: default; }
+.bookTabs { display: none; }
+
+/* Touch layout: name, price, chart, book, then everything else; ticket and outcomes are sheets (Sheet.tsx). */
+@media (max-width: 900px) {
+  .strip { gap: 10px 8px; padding: 0 0 4px; border-bottom: 0; }
+  .identity { flex: 1 1 100%; align-items: flex-start; }
+  .identity > div { flex: 1; }
+  .crumbs { font-size: 13px; }
+  .crumbs a { display: inline-block; padding: 12px 0; margin: -12px 0; }
+  .selectedName { width: 100%; font-size: 18px; justify-content: space-between; }
+  .selectedName:not(:disabled) { margin-top: 6px; padding: 0 12px; background: var(--surface-1); border: 1px solid var(--border-strong); border-radius: 10px; }
+  .bigPrice { font-size: 34px; }
+  .countdown { margin-left: auto; }
+  .cd i { font-size: 11px; }
+  /* After the countdown, which fits beside the price; every figure stays visible. */
+  .stats { order: 1; flex: 1 1 100%; display: grid; grid-template-columns: repeat(auto-fit, minmax(100px, 1fr)); gap: 8px 12px; }
+  .stat { flex: none; }
+  .statLabel, .colHead, .groupHead { font-size: 12px; letter-spacing: 0; text-transform: none; }
+  .actions { width: 100%; margin: 0; }
+  .actions > * { flex: 1 1 0; }
+  .actions > :first-child { flex: none; }
+  .linkBtn { min-height: 44px; justify-content: center; }
+
+  .workspace, .centre, .books { display: flex; flex-direction: column; flex-wrap: nowrap; }
+  .centre { flex: none; }
+  .bookTabs { display: flex; gap: 4px; padding: 4px; background: var(--c-header); border: 1px solid var(--border); border-radius: 11px; }
+  .bookTabs button { flex: 1; font: inherit; font-weight: 600; color: var(--muted); background: transparent; border: 0; border-radius: 8px; cursor: pointer; }
+  .bookTabs button[aria-pressed="true"] { color: var(--text); background: var(--surface-3); }
+  .books { min-height: 0; }
+  .books[data-tab="book"] > section:nth-of-type(2), .books[data-tab="trades"] > section:nth-of-type(1) { display: none; }
+  .books[data-tab="trades"] > section { min-height: 420px; }
+
+  .ticketPane { flex: none; max-width: none; }
+  .rail { flex: 1 1 auto; max-width: none; min-height: 0; border: 0; border-radius: 0; background: transparent; }
+  .railInner { position: static; }
+  .railHead { padding-top: 12px; }
+  .filter { min-height: 48px; }
+  .list { overflow: visible; }
+  .outcome { min-height: 56px; font-size: 16px; }
+  .outcomeName { white-space: normal; }
+}

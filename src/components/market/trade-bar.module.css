@@ -1,0 +1,8 @@
+.bar { display: none; }
+@media (max-width: 900px) {
+  .bar { position: fixed; z-index: 30; left: 0; right: 0; bottom: 0; display: flex; gap: 8px; padding: 10px 12px calc(10px + env(safe-area-inset-bottom)); background: var(--c-header); border-top: 1px solid var(--border); }
+  .buy { flex: 1 1 0; min-width: 0; min-height: 52px; display: flex; flex-wrap: wrap; align-items: center; align-content: center; justify-content: center; gap: 0 6px; padding: 4px 10px; line-height: 1.25; font: inherit; font-size: 16px; font-weight: 700; color: var(--c-bg); border: 0; border-radius: 11px; cursor: pointer; }
+  .buy[data-tone="yes"] { background: var(--c-mint); }
+  .buy[data-tone="no"] { background: var(--c-coral); }
+  .label { min-width: 0; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+}

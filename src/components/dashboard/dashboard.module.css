@@ -47,6 +47,7 @@
 .table th:global(.num), .table td:global(.num) { text-align: right; }
 .emptyRow { text-align: center !important; padding: 36px !important; color: var(--muted); white-space: normal !important; }
 .emptyRow:hover { background: transparent; }
+/* Touch layout overrides are at the end of the file. */
 .srOnly { position: absolute; left: -9999px; }
 .titleCell { white-space: normal !important; min-width: 200px; max-width: 420px; }
 .more { padding: 8px 12px; display: flex; align-items: center; gap: 8px; }
@@ -132,3 +133,24 @@
 .runNote { margin: 0; color: var(--muted); font-size: 12px; }
 .done { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 18px 0; text-align: center; }
 .doneIcon { width: 44px; height: 44px; border-radius: 50%; background: var(--yes-bg); border: 1px solid var(--yes-border); color: var(--c-mint); display: grid; place-items: center; }
+
+@media (max-width: 900px) {
+  .headActions { width: 100%; }
+  .headActions > :global(.btn) { flex: 1; }
+  .summary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .summary > :first-child { grid-column: 1 / -1; }
+  .summary > :not(:first-child) .cardValue { font-size: 20px; }
+  .card { padding: 14px; }
+  .bar { padding: 0; }
+  .tabs { width: 100%; flex-wrap: nowrap; gap: 20px; padding: 0 14px; overflow-x: auto; scrollbar-width: none; border-bottom: 1px solid var(--border); }
+  .tab { flex: none; font-size: 14px; }
+  .actions { width: 100%; margin: 0; padding: 0 14px 8px; }
+  .emptyRow { text-align: center !important; }
+  .more > button { width: 100%; }
+  .bannerText { flex-basis: 220px; }
+  .dlgActions { position: sticky; bottom: -22px; margin: 0 -22px -22px; padding: 12px 16px calc(12px + env(safe-area-inset-bottom)); background: var(--c-dialog); border-top: 1px solid var(--border); }
+  .dlgActions > :global(.btn) { flex: 1; }
+}
+@media (max-width: 380px) {
+  .summary { grid-template-columns: minmax(0, 1fr); }
+}

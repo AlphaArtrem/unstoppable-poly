@@ -2,7 +2,7 @@
 
 import { orderOutcomes } from "./outcome-order";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import type { EventDTO, MarketDTO, SelectedOutcome } from "@/lib/market";
+import { defaultMarket, type EventDTO, type MarketDTO, type SelectedOutcome } from "@/lib/market";
 import type { EventExtra } from "@/lib/discover-types";
 import { ActivityPanel } from "./ActivityPanel";
 import { EventInfo } from "./EventInfo";
@@ -15,6 +15,9 @@ import { OutcomesRail } from "./OutcomesRail";
 import { MultiChart } from "./MultiChart";
 import { PriceChart } from "./PriceChart";
 import multi from "./multichart.module.css";
+import { Sheet } from "../Sheet";
+import { usePhone } from "../usePhone";
+import { TradeBar } from "./TradeBar";
 import { TradeTape } from "./TradeTape";
 import { TradeTicket } from "./TradeTicket";
 import type { AccountMode } from "@/lib/wallet-protocol";
@@ -52,12 +55,18 @@ export function MarketView({ event, markets, initialAssetId, initialSide, config
   const ordered = useMemo(() => orderOutcomes(markets, yesPrice), [markets]);
   const initial = useMemo(() => locate(markets, initialAssetId), [markets, initialAssetId]);
   const [filter, setFilter] = useState("");
-  // The page opens on the highest-priced listed market (the only one for binary events), so the chart,
-  // book and ticket are populated without a click. Selecting never places anything.
-  const topListed = useMemo(() => sorted.find((m) => m.listed)?.id ?? null, [sorted]);
+  // The page opens on a market (see defaultMarket), so the chart, book and ticket are populated without a
+  // click. Selecting never places anything.
+  const topListed = useMemo(() => defaultMarket(sorted)?.id ?? null, [sorted]);
   const [marketId, setMarketId] = useState<string | null>(initial?.marketId ?? topListed);
   const [side, setSide] = useState(initial?.side ?? 0);
   const [sellToken, setSellToken] = useState(0);
+  const [buyToken, setBuyToken] = useState(0);
+  // Touch layout: the ticket and the outcome list are sheets. A Buy or Close link (?side=) opens the ticket
+  // at once. On desktop Sheet ignores `open`, so the initial value has no effect there.
+  const phone = usePhone();
+  const [sheet, setSheet] = useState<"ticket" | "outcomes" | null>(initialSide && initial ? "ticket" : null);
+  const [bookTab, setBookTab] = useState<"book" | "trades">("book");
   // After a Close click a remounted ticket (market change) must open on Sell too.
   const [closing, setClosing] = useState(false);
   const [chartMode, setChartMode] = useState<"selected" | "all">("selected");
@@ -99,8 +108,9 @@ export function MarketView({ event, markets, initialAssetId, initialSide, config
       setSide(hit.side);
       setSellToken((n) => n + 1);
       setClosing(true);
+      if (phone) setSheet("ticket");
     },
-    [markets],
+    [markets, phone],
   );
 
   const modeToggle =
@@ -114,25 +124,28 @@ export function MarketView({ event, markets, initialAssetId, initialSide, config
   return (
     <div className={styles.page}>
       {extra?.game ? <GameScore game={extra.game} /> : null}
-      <MarketStrip event={event} market={market} outcome={outcome} isNo={isNo} extra={extra} onPickOutcome={() => filterRef.current?.focus()} />
+      <MarketStrip event={event} market={market} outcome={outcome} isNo={isNo} extra={extra} canPick={listedCount > 1} onPickOutcome={() => (phone ? setSheet("outcomes") : filterRef.current?.focus())} />
       <div className={styles.tabRow}>
         <SeriesTabs slug={event.slug} extra={extra} />
         <StripActions event={event} market={market} outcome={outcome} />
       </div>
 
       <div className={styles.workspace}>
-        <OutcomesRail
-          markets={visible}
-          selectedId={marketId}
-          filter={filter}
-          onFilter={setFilter}
-          onPick={(id) => {
-            setMarketId(id);
-            setSide(0);
-            setClosing(false);
-          }}
-          filterRef={filterRef}
-        />
+        <Sheet open={sheet === "outcomes"} title="Choose outcome" onClose={() => setSheet(null)}>
+          <OutcomesRail
+            markets={visible}
+            selectedId={marketId}
+            filter={filter}
+            onFilter={setFilter}
+            onPick={(id) => {
+              setMarketId(id);
+              setSide(0);
+              setClosing(false);
+              if (phone) setSheet(null);
+            }}
+            filterRef={filterRef}
+          />
+        </Sheet>
 
         <section className={styles.centre} aria-label="Market data">
           {market && outcome ? (
@@ -146,7 +159,11 @@ export function MarketView({ event, markets, initialAssetId, initialSide, config
                   modeToggle={modeToggle}
                 />
               )}
-              <div className={styles.books}>
+              <div className={styles.bookTabs} role="group" aria-label="Show">
+                <button type="button" aria-pressed={bookTab === "book"} onClick={() => setBookTab("book")}>Order book</button>
+                <button type="button" aria-pressed={bookTab === "trades"} onClick={() => setBookTab("trades")}>Trades</button>
+              </div>
+              <div className={styles.books} data-tab={bookTab}>
                 <OrderBook key={outcome.assetId} assetId={outcome.assetId} label={outcome.label} />
                 <TradeTape key={`tape-${outcome.assetId}`} assetId={outcome.assetId} />
               </div>
@@ -156,6 +173,7 @@ export function MarketView({ event, markets, initialAssetId, initialSide, config
           )}
         </section>
 
+        <Sheet open={sheet === "ticket"} title={market?.title ?? "Trade"} onClose={() => setSheet(null)}>
         <aside className={`${styles.ticketPane}`} data-slot="trade-ticket" data-asset-id={selected?.outcome.assetId}>
           <TradeTicket
             key={market?.id ?? "none"}
@@ -169,12 +187,26 @@ export function MarketView({ event, markets, initialAssetId, initialSide, config
             maxOrderUsdc={maxOrderUsdc}
             accountMode={mode}
             sellToken={sellToken}
+            buyToken={buyToken}
+            onPlaced={() => setSheet(null)}
           />
         </aside>
+        </Sheet>
       </div>
 
       <ActivityPanel markets={markets} configured={configured} mode={mode} onClose={closePosition} />
       <EventInfo extra={extra} market={market} />
+      {market?.acceptingOrders ? (
+        <TradeBar
+          market={market}
+          onBuy={(index) => {
+            setSide(index);
+            setClosing(false);
+            setBuyToken((n) => n + 1);
+            setSheet("ticket");
+          }}
+        />
+      ) : null}
     </div>
   );
 }

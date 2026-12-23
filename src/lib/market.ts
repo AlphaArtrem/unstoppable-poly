@@ -108,8 +108,9 @@ export function toMarketDTO(market: MarketSource): MarketDTO {
   const tick = market.trading.minimumTickSize;
   return {
     id: market.id,
-    question: market.question ?? market.groupItemTitle ?? market.slug ?? market.id,
-    title: market.groupItemTitle ?? market.question ?? market.slug ?? market.id,
+    // `||`, not `??`: single-market events send an empty groupItemTitle.
+    question: market.question || market.groupItemTitle || market.slug || market.id,
+    title: market.groupItemTitle || market.question || market.slug || market.id,
     slug: market.slug ?? null,
     conditionId: market.conditionId,
     image: market.image ?? market.icon ?? null,
@@ -140,6 +141,23 @@ export function toEventDTO(event: EventSource): EventDTO {
 /** Pick the Yes outcome (first outcome) of a market, if it has tradable ids. */
 export function firstOutcome(market: MarketDTO): OutcomeDTO | null {
   return market.outcomes[0] ?? null;
+}
+
+/**
+ * The market an event page opens on: the first listed one still taking orders, else the first listed one.
+ * `sorted` is highest price first, where resolved outcomes (100¢) would otherwise always win.
+ */
+export function defaultMarket(sorted: MarketDTO[]): MarketDTO | null {
+  return sorted.find((m) => m.listed && m.acceptingOrders) ?? sorted.find((m) => m.listed) ?? null;
+}
+
+/** The markets "All outcomes" charts: those still taking orders first, then by Yes price, at most `max`. */
+export function chartMarkets(markets: MarketDTO[], max: number): MarketDTO[] {
+  const price = (m: MarketDTO) => Number(m.outcomes[0]?.price ?? 0);
+  return markets
+    .filter((m) => m.listed && m.outcomes[0])
+    .sort((a, b) => Number(b.acceptingOrders) - Number(a.acceptingOrders) || price(b) - price(a))
+    .slice(0, max);
 }
 
 // ---- Raw Gamma decoding ----------------------------------------------------------------------

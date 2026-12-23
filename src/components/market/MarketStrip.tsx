@@ -20,7 +20,9 @@ type Props = {
   isNo: boolean;
   /** Series, tags and volume stats; null while loading. */
   extra?: EventExtra | null;
-  /** Moves focus to the outcomes filter so another outcome can be picked. */
+  /** False for single-market events: the name is then plain text, there is nothing to pick. */
+  canPick?: boolean;
+  /** Opens the outcome list (touch layout) or focuses its filter (desktop). */
   onPickOutcome: () => void;
 };
 
@@ -91,7 +93,7 @@ export function StripActions({ event, market, outcome }: Pick<Props, "event" | "
   );
 }
 
-export function MarketStrip({ event, market, outcome, isNo, extra = null, onPickOutcome }: Props) {
+export function MarketStrip({ event, market, outcome, isNo, extra = null, canPick = true, onPickOutcome }: Props) {
   // Prefer a top-level category ("Crypto") over a niche tag ("Solana") for the breadcrumb.
   const crumbTag = extra?.tags.find((t) => CATEGORIES.some((c) => c.slug === t.slug)) ?? extra?.tags[0];
   return (
@@ -109,14 +111,14 @@ export function MarketStrip({ event, market, outcome, isNo, extra = null, onPick
             {crumbTag ? <> / <Link href={`/?tag=${encodeURIComponent(crumbTag.slug)}`}>{crumbTag.label}</Link></> : null}
             {" / "}<span>{event.title}</span>
           </h1>
-          <button type="button" className={styles.selectedName} onClick={onPickOutcome} aria-label="Choose outcome">
+          <button type="button" className={styles.selectedName} onClick={onPickOutcome} disabled={!canPick} aria-label={canPick ? `Choose outcome, now ${market?.title ?? "none"}` : undefined}>
             {market ? market.title : "Select an outcome"}
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#93A0AD" strokeWidth="2.4" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>
+            {canPick ? <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#93A0AD" strokeWidth="2.4" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg> : null}
           </button>
         </div>
       </div>
       {market && outcome ? <Live key={outcome.assetId} outcome={outcome} isNo={isNo} /> : null}
-      <dl className={styles.stats}>
+      <dl className={styles.stats} aria-label="Market stats">
         <div className={styles.stat}>
           <dt className={styles.statLabel}>Total Vol</dt>
           <dd className={`num ${styles.statValue}`}>{usd(market?.volume ?? event.volume)}</dd>

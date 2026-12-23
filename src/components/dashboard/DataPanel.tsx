@@ -5,6 +5,12 @@ import { NotConfiguredHint } from "./NotConfiguredHint";
 import styles from "./dashboard.module.css";
 import { usePagedApi } from "./useApi";
 
+/** `data-*` attributes that turn a table row into a labelled card in the touch layout (`.cards-sm`). */
+export function cardCell(c: { header: string; wrap?: boolean }): { "data-label"?: string; "data-cell"?: string } {
+  if (c.wrap) return { "data-cell": "title" };
+  return c.header ? { "data-label": c.header } : { "data-cell": "actions" };
+}
+
 export type Column<T> = {
   header: string;
   render: (row: T) => ReactNode;
@@ -37,7 +43,7 @@ export function DataPanel<T>({ endpoint, columns, rowKey, empty, refreshToken }:
     <div>
       {error && items.length > 0 ? <div className={styles.error}>Error: {error.message}</div> : null}
       <div className={styles.tableWrap}>
-        <table className={styles.table}>
+        <table className={`cards-sm ${styles.table}`}>
           <thead>
             <tr>
               {columns.map((c, i) => (
@@ -50,7 +56,7 @@ export function DataPanel<T>({ endpoint, columns, rowKey, empty, refreshToken }:
           <tbody>
             {message !== null ? (
               <tr>
-                <td colSpan={columns.length} className={styles.emptyRow}>{message}</td>
+                <td colSpan={columns.length} data-cell="full" className={styles.emptyRow}>{message}</td>
               </tr>
             ) : (
               items.map((row) => (
@@ -59,6 +65,7 @@ export function DataPanel<T>({ endpoint, columns, rowKey, empty, refreshToken }:
                     <td
                       key={i}
                       data-slot={c.slot}
+                      {...cardCell(c)}
                       className={[c.numeric ? "num" : "", c.wrap ? styles.titleCell : ""].join(" ").trim() || undefined}
                     >
                       {c.render(row)}

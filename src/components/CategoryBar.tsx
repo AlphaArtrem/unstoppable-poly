@@ -22,7 +22,7 @@ export function CategoryBar() {
     { label: "Ending soon", href: "/?sort=ending", on: onBrowse && !activeCat && state.sort === "ending" },
   ];
   return (
-    <nav className={styles.bar} aria-label="Categories">
+    <nav className={styles.bar} data-browse={pathname === "/"} aria-label="Categories">
       <ul>
         {sortItems.map((i) => (
           <li key={i.label}>

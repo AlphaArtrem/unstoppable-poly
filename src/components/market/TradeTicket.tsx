@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { useShortcutAction } from "@/components/shortcuts/useShortcutAction";
 import { ConfirmDialog, type ConfirmRow } from "@/components/ConfirmDialog";
 import {
@@ -46,6 +47,10 @@ type Props = {
   accountMode: AccountMode;
   /** Increments when the page asks to sell this outcome (e.g. a Close button in the positions list). */
   sellToken?: number;
+  /** Increments when the page asks to buy (the touch layout's Buy buttons). */
+  buyToken?: number;
+  /** Called once the exchange accepted the order (the touch layout closes the sheet). */
+  onPlaced?: () => void;
 };
 
 const SETTLE_POLL_MS = 5_000;
@@ -117,7 +122,7 @@ function estimate(kind: OrderKind, side: Side, price: bigint | null, size: bigin
   return fill ? { shares: fill.shares, avg: fill.avgPrice, total: fill.cost, complete: fill.complete } : null;
 }
 
-export function TradeTicket({ selected, configured, initialSide, outcomeIndex, onOutcomeChange, eventTitle, eventSlug, maxOrderUsdc, accountMode, sellToken = 0 }: Props) {
+export function TradeTicket({ selected, configured, initialSide, outcomeIndex, onOutcomeChange, eventTitle, eventSlug, maxOrderUsdc, accountMode, sellToken = 0, buyToken = 0, onPlaced }: Props) {
   const wallet = useWallet();
   const [tradeSide, setTradeSide] = useState<Side>(initialSide ?? "BUY");
   const [tab, setTab] = useState<Tab>("MARKET");
@@ -154,6 +159,15 @@ export function TradeTicket({ selected, configured, initialSide, outcomeIndex, o
     setTradeSide("SELL");
     setTab((t) => (t === "PRO" ? "MARKET" : t));
   }, [sellToken]);
+
+  // A Buy button names the side, so a ticket left on Sell must switch back. A half-typed Limit or Pro form stays.
+  const handledBuy = useRef(buyToken);
+  useEffect(() => {
+    if (buyToken === handledBuy.current) return;
+    handledBuy.current = buyToken;
+    setFillHeld(false);
+    setTradeSide("BUY");
+  }, [buyToken]);
 
   // The success toast clears itself; the dismiss button does it sooner.
   useEffect(() => {
@@ -354,6 +368,7 @@ export function TradeTicket({ selected, configured, initialSide, outcomeIndex, o
       setAmountText("");
       setRefresh((n) => n + 1);
       if (result.settling) setSettlingId(result.orderId);
+      onPlaced?.();
     } catch (err) {
       console.error("order request failed", err instanceof Error ? err.name : "unknown");
       setSubmitError("Request failed");
@@ -363,7 +378,8 @@ export function TradeTicket({ selected, configured, initialSide, outcomeIndex, o
   }
 
   const sharesText = est ? `${kind === "MARKET" && side === "BUY" ? "~" : ""}${fmtShares(formatDecimal(est.shares))}` : "-";
-  const payout = est ? mulFloor(est.shares, ONE) : null;
+  // Whole cents, rounded down: never promise more than the shares pay.
+  const payout = est ? floorToStep(mulFloor(est.shares, ONE), CENT_STEP) : null;
   const winPercent =
     est && payout !== null && est.total > 0n ? Math.round((Number(payout - est.total) / Number(est.total)) * 100) : null;
 
@@ -586,7 +602,8 @@ export function TradeTicket({ selected, configured, initialSide, outcomeIndex, o
         </div>
       </div>
 
-      {placed && placedInfo ? (
+      {/* In the body: the ticket may sit in a closed (hidden) sheet by now. */}
+      {placed && placedInfo ? createPortal(
         <div className={styles.toast} role="status" data-testid="placed">
           <span className={styles.toastIcon} aria-hidden="true">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12l5 5 9-10" /></svg>
@@ -604,7 +621,8 @@ export function TradeTicket({ selected, configured, initialSide, outcomeIndex, o
             <Link href="/portfolio">View in portfolio →</Link>
           </div>
           <button type="button" className={styles.toastClose} aria-label="Dismiss" onClick={() => setPlaced(null)}>×</button>
-        </div>
+        </div>,
+        document.body,
       ) : null}
 
       {confirming ? (

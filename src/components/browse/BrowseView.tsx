@@ -215,7 +215,7 @@ export function BrowseView() {
           </>
         )}
       </div>
-      <aside className={styles.rail} aria-label="Sidebar">
+      <aside className={styles.rail} aria-label="Sidebar" data-searching={state.q ? "true" : undefined}>
         <WatchlistCard />
         <BookCard />
         <ShortcutsCard />

@@ -4,6 +4,7 @@ import { BrandMark } from "./BrandMark";
 import { AlertsNavLink } from "./alerts/AlertsNavLink";
 import { AutomationNavLink } from "./automation/AutomationNavLink";
 import { HeaderAccount } from "./HeaderAccount";
+import { NavIcon } from "./NavIcon";
 import { NavLink } from "./NavLink";
 import { ConnectWallet } from "./wallet/ConnectWallet";
 import { SearchBar } from "./SearchBar";
@@ -19,9 +20,9 @@ export function Header() {
         <span>{APP_NAME}</span>
       </Link>
       <nav className={styles.nav} aria-label="Primary">
-        <NavLink href="/" alsoActiveUnder={["/market"]}>Markets</NavLink>
-        <NavLink href="/portfolio">Portfolio</NavLink>
-        <NavLink href="/leaderboard" alsoActiveUnder={["/profile"]}>Leaderboard</NavLink>
+        <NavLink href="/" icon={<NavIcon name="markets" />} alsoActiveUnder={["/market"]}>Markets</NavLink>
+        <NavLink href="/portfolio" icon={<NavIcon name="portfolio" />}>Portfolio</NavLink>
+        <NavLink href="/leaderboard" icon={<NavIcon name="leaderboard" />} alsoActiveUnder={["/profile"]}>Leaderboard</NavLink>
         <AlertsNavLink />
         <AutomationNavLink />
       </nav>

@@ -23,3 +23,18 @@
 .pos { color: var(--c-mint-text); }
 .neg { color: var(--c-coral-text); }
 .ellipsis { max-width: 380px; overflow: hidden; text-overflow: ellipsis; display: inline-block; vertical-align: bottom; }
+
+@media (max-width: 900px) {
+  .seg { width: 100%; }
+  .seg button { flex: 1; padding: 0 6px; }
+  .head :global(.btn) { width: 100%; }
+  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .stat dt { font-size: 12px; text-transform: none; letter-spacing: 0; }
+  .ellipsis { max-width: 100%; white-space: normal; }
+  /* Rank | trader | profit over volume, so every row is scannable without sideways scroll. */
+  .leaders tr { grid-template-columns: 26px minmax(0, 1fr) auto !important; gap: 0 10px !important; align-items: center; }
+  .leaders td:nth-child(1), .leaders td:nth-child(2) { grid-row: 1 / 3; }
+  .leaders td:nth-child(3), .leaders td:nth-child(4) { grid-column: 3; text-align: right !important; }
+  .leaders td:nth-child(4) { font-size: 12px; color: var(--muted); }
+  .who { min-height: 44px; }
+}

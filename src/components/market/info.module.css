@@ -27,3 +27,14 @@
 .related a { flex: 1; min-width: 0; color: var(--text); font-weight: 500; }
 .pct { font-weight: 600; }
 .err { color: var(--c-coral-text-2); margin: 0; }
+.comment > div { min-width: 0; }
+.who strong { min-width: 0; overflow-wrap: anywhere; }
+@media (max-width: 900px) {
+  .tabs { flex-wrap: nowrap; gap: 20px; overflow-x: auto; scrollbar-width: none; }
+  .tab { flex: none; font-size: 14px; }
+  .facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .facts dt { font-size: 12px; letter-spacing: 0; text-transform: none; }
+  .holders, .related { grid-template-columns: minmax(0, 1fr); }
+  .holders li { align-items: center; padding: 2px 0; }
+  .holders a, .related a { display: flex; align-items: center; min-height: 44px; overflow-wrap: anywhere; }
+}

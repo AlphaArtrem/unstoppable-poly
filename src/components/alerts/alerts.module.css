@@ -22,7 +22,7 @@
 .table { min-width: 720px; }
 /* Long market names truncate so the Status and action columns always stay in view; the card scrolls sideways if still too narrow. */
 .market { display: block; max-width: 340px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 500; }
-.table th:last-child, .table td:last-child { position: sticky; right: 0; background: var(--surface-1); }
+@media (min-width: 901px) { .table th:last-child, .table td:last-child { position: sticky; right: 0; background: var(--surface-1); } }
 .event { font-size: 11px; }
 .empty { padding: 24px 16px; color: var(--muted); margin: 0; }
 .actions { display: inline-flex; gap: 6px; }
@@ -48,3 +48,13 @@ button.danger:hover { color: #ffc2b3; border-color: #ff8f73; }
 .toastLabel { color: #e8c27a; }
 .toastLink { color: var(--text); font-weight: 500; }
 .toastClose { min-width: 30px; padding: 0; justify-content: center; }
+@media (max-width: 900px) {
+  .rail { display: none; } /* An example of the alert popover, not needed next to the real thing. */
+  .main { flex-basis: 100%; }
+  .seg { width: 100%; }
+  .seg button { flex: 1; }
+  .market { max-width: none; white-space: normal; }
+  .notify :global(.btn) { width: 100%; }
+  .toasts { left: 12px; right: 12px; bottom: calc(84px + env(safe-area-inset-bottom)); width: auto; max-width: 560px; margin-inline: auto; }
+  .toastClose { min-width: 44px; }
+}

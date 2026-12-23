@@ -104,7 +104,7 @@ export function WatchlistCard() {
   const prices = usePrices(ids);
 
   return (
-    <section className={`card ${styles.card}`} aria-label="Watchlist">
+    <section className={`card ${styles.card}`} aria-label="Watchlist" data-filled={items.length > 0}>
       <div className={styles.head}>
         <span className="lbl">Watchlist · {items.length}</span>
         {items.length > 0 && (

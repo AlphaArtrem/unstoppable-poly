@@ -58,15 +58,18 @@ export function SeriesTabs({ slug, extra }: { slug: string; extra: EventExtra | 
   const start = Math.min(Math.max(0, idx - 1), Math.max(0, upcoming.length - VISIBLE));
   const shown = upcoming.slice(start, start + VISIBLE);
   const more = [...upcoming.slice(0, start), ...upcoming.slice(start + VISIBLE)];
+  // Several events can share a day (sports, repeats): add the title so the tabs can be told apart.
+  const dates = shown.map((e) => tabLabel(e.endDate, e.title));
+  const label = (i: number) => (dates.indexOf(dates[i]!) === dates.lastIndexOf(dates[i]!) ? dates[i]! : `${dates[i]} · ${shown[i]!.title}`);
   const currentIsPast = past.some((e) => e.slug === slug);
   return (
     <nav className={styles.bar} aria-label={`${extra.series.title} dates`}>
       <Menu label={currentIsPast ? tabLabel(past.find((e) => e.slug === slug)?.endDate ?? null, "Past") : "Past"} items={past} current={slug} />
-      {shown.map((e) => {
+      {shown.map((e, i) => {
         const active = e.slug === slug;
         return (
           <Link key={e.slug} href={`/market/${encodeURIComponent(e.slug)}`} className={`${styles.tab} ${active ? styles.active : ""}`} aria-current={active ? "page" : undefined} title={e.title}>
-            {tabLabel(e.endDate, e.title)}
+            <span className={styles.tabText}>{label(i)}</span>
           </Link>
         );
       })}

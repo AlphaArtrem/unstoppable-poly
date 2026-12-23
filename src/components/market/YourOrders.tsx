@@ -1,6 +1,7 @@
 "use client";
 
 import { orderColumns } from "../dashboard/columns";
+import { cardCell } from "../dashboard/DataPanel";
 import type { OrderDto } from "../dashboard/types";
 import styles from "./activity.module.css";
 
@@ -9,7 +10,7 @@ export function YourOrders({ orders }: { orders: OrderDto[] }) {
   if (orders.length === 0) return <div className={styles.state}>No open orders on this event.</div>;
   return (
     <div className={styles.scroll} data-slot="your-orders">
-      <table className={styles.table}>
+      <table className={`cards-sm ${styles.table}`}>
         <thead>
           <tr>
             {orderColumns.map((c, i) => (
@@ -21,7 +22,7 @@ export function YourOrders({ orders }: { orders: OrderDto[] }) {
           {orders.map((o) => (
             <tr key={o.id}>
               {orderColumns.map((c, i) => (
-                <td key={i} className={c.numeric ? styles.num : undefined} data-slot={c.slot}>
+                <td key={i} className={c.numeric ? styles.num : undefined} data-slot={c.slot} {...cardCell(c)}>
                   {c.render(o)}
                 </td>
               ))}

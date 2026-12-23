@@ -1,6 +1,8 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import {
+  chartMarkets,
+  defaultMarket,
   fromRawGamma,
   toEventDTO,
   toMarketDTO,
@@ -134,5 +136,43 @@ describe("toEventDTO", () => {
       volume: "1402175.27",
       negRisk: true,
     });
+  });
+});
+
+describe("toMarketDTO names", () => {
+  it("falls back to the question when a single-market event sends an empty groupItemTitle", () => {
+    const m = toMarketDTO(fromRawGamma({ ...kress, groupItemTitle: "", question: "Will it rain?" }));
+    expect(m.title).toBe("Will it rain?");
+  });
+  it("prefers the short group title when there is one", () => {
+    const m = toMarketDTO(fromRawGamma({ ...kress, groupItemTitle: "Colette Kress" }));
+    expect(m.title).toBe("Colette Kress");
+  });
+});
+
+describe("defaultMarket", () => {
+  const base = toMarketDTO(fromRawGamma(kress));
+  const mk = (id: string, listed: boolean, acceptingOrders: boolean) => ({ ...base, id, listed, acceptingOrders });
+
+  it("skips resolved and unlisted markets while one still takes orders", () => {
+    expect(defaultMarket([mk("resolved", true, false), mk("hidden", false, true), mk("live", true, true)])?.id).toBe("live");
+  });
+  it("opens a finished event on its top listed market", () => {
+    expect(defaultMarket([mk("hidden", false, false), mk("winner", true, false), mk("loser", true, false)])?.id).toBe("winner");
+  });
+  it("returns null when nothing is listed", () => {
+    expect(defaultMarket([mk("hidden", false, true)])).toBeNull();
+  });
+});
+
+describe("chartMarkets", () => {
+  const base = toMarketDTO(fromRawGamma(kress));
+  const mk = (id: string, price: string, acceptingOrders: boolean, listed = true) =>
+    ({ ...base, id, listed, acceptingOrders, outcomes: [{ label: "Yes", assetId: id, price }] });
+
+  it("charts open markets by price before resolved ones, up to the limit", () => {
+    const all = [mk("won", "1", false), mk("low", "0.1", true), mk("hidden", "0.9", true, false), mk("high", "0.6", true)];
+    expect(chartMarkets(all, 3).map((m) => m.id)).toEqual(["high", "low", "won"]);
+    expect(chartMarkets(all, 2).map((m) => m.id)).toEqual(["high", "low"]);
   });
 });

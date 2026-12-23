@@ -19,3 +19,10 @@
 .btn { font: inherit; color: #e6eaee; background: #181d23; border: 1px solid #2a323b; border-radius: 8px; padding: 0 14px; min-height: 36px; cursor: pointer; }
 .btn:hover { border-color: #3a4550; }
 .primary { color: #0b0e11; background: #4fd1a5; border-color: #4fd1a5; font-weight: 700; }
+@media (max-width: 900px) {
+  .wrap { display: block; }
+  .trigger { width: 100%; justify-content: center; }
+  /* A bottom sheet: the button sits mid-row, so an anchored popover leaves the screen. The huge shadow is the backdrop. */
+  .popover { position: fixed; z-index: 60; top: auto; left: 0; right: 0; bottom: 0; width: 100%; max-width: 560px; margin: 0 auto; padding: 18px 16px calc(16px + env(safe-area-inset-bottom)); border-radius: 18px 18px 0 0; box-shadow: 0 0 0 100vmax var(--backdrop); }
+  .actions > button { flex: 1; }
+}

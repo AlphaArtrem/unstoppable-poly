@@ -18,3 +18,9 @@
 .footnote { margin: 0; font-size: 12px; color: var(--muted); }
 .error { margin: 0; color: var(--c-coral-text-2); background: var(--no-bg); border: 1px solid var(--no-border); border-radius: 8px; padding: 8px 10px; overflow-wrap: anywhere; }
 .actions { display: flex; justify-content: flex-end; gap: 8px; }
+@media (max-width: 900px) {
+  /* Always in reach, however long the rows are. */
+  .actions { position: sticky; bottom: -22px; margin: 0 -22px -22px; padding: 12px 16px calc(12px + env(safe-area-inset-bottom)); background: var(--c-dialog); border-top: 1px solid var(--border); }
+  .actions > button { flex: 1; min-height: 52px !important; font-size: 16px; }
+  .actions > button:last-child { flex: 2; }
+}
