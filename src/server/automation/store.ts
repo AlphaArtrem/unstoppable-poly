@@ -16,7 +16,8 @@ export class StoreCorruptError extends Error {
 }
 
 export function resolveStorePath(file: string): string {
-  return resolve(process.cwd(), file);
+  // AUTOMATION_FILE is chosen at runtime and may point anywhere, so there is no static folder to trace.
+  return resolve(/*turbopackIgnore: true*/ process.cwd(), file);
 }
 
 const empty = (): StoreFile => ({ version: 1, paused: false, rules: [] });
