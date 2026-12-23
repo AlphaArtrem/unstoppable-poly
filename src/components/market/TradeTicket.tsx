@@ -222,10 +222,29 @@ export function TradeTicket({ selected, configured, initialSide, outcomeIndex, o
     };
   }, [settlingId]);
 
+  // Also shown without a wallet: these buttons are the only way to switch the chart and book to the other side.
+  const outcomeButtons = selected ? (
+    <div className={styles.outcomes} role="group" aria-label="Outcome">
+      {selected.market.outcomes.map((o, i) => (
+        <button
+          key={o.assetId}
+          type="button"
+          aria-pressed={i === outcomeIndex}
+          data-tone={i === 0 ? "yes" : "no"}
+          className={styles.outcomeBtn}
+          onClick={() => onOutcomeChange(i)}
+        >
+          {o.label} <span className="num">{cents(o.price)}</span>
+        </button>
+      ))}
+    </div>
+  ) : null;
+
   if (!configured) {
     return (
       <div className={`card ${styles.ticket}`} data-testid="ticket" data-state="not-configured">
         <strong>Trade ticket</strong>
+        {outcomeButtons}
         {wallet.mode === "wallet" ? (
           <ConnectPrompt text="Connect a browser wallet to trade." />
         ) : (
@@ -400,20 +419,7 @@ export function TradeTicket({ selected, configured, initialSide, outcomeIndex, o
           </button>
         ))}
       </div>
-      <div className={styles.outcomes} role="group" aria-label="Outcome">
-        {market.outcomes.map((o, i) => (
-          <button
-            key={o.assetId}
-            type="button"
-            aria-pressed={i === outcomeIndex}
-            data-tone={i === 0 ? "yes" : "no"}
-            className={styles.outcomeBtn}
-            onClick={() => onOutcomeChange(i)}
-          >
-            {o.label} <span className="num">{cents(o.price)}</span>
-          </button>
-        ))}
-      </div>
+      {outcomeButtons}
       <div role="tablist" aria-label="Order type" className={styles.tabs}>
         {([["MARKET", "Market"], ["LIMIT", "Limit"], ["PRO", "Pro"]] as const).map(([value, text]) => (
           <button key={value} type="button" role="tab" aria-selected={tab === value} onClick={() => setTab(value)}>

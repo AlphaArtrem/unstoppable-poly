@@ -1,7 +1,7 @@
 "use client";
 
 import { orderOutcomes } from "./outcome-order";
-import { useCallback, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { EventDTO, MarketDTO, SelectedOutcome } from "@/lib/market";
 import type { EventExtra } from "@/lib/discover-types";
 import { ActivityPanel } from "./ActivityPanel";
@@ -62,6 +62,18 @@ export function MarketView({ event, markets, initialAssetId, initialSide, config
   const [closing, setClosing] = useState(false);
   const [chartMode, setChartMode] = useState<"selected" | "all">("selected");
   const filterRef = useRef<HTMLInputElement>(null);
+  // Switching mode swaps the whole chart card, toggle included, so focus is put back on the new button.
+  const modeRef = useRef<HTMLDivElement>(null);
+  const refocusMode = useRef(false);
+  useEffect(() => {
+    if (!refocusMode.current) return;
+    refocusMode.current = false;
+    modeRef.current?.querySelector<HTMLButtonElement>('[aria-pressed="true"]')?.focus();
+  }, [chartMode]);
+  const pickMode = (mode: "selected" | "all") => {
+    refocusMode.current = mode !== chartMode;
+    setChartMode(mode);
+  };
   const extra = useFetchJson<EventExtra>(`/api/event-extra?slug=${encodeURIComponent(event.slug)}`).data;
 
   const needle = filter.trim().toLowerCase();
@@ -91,6 +103,14 @@ export function MarketView({ event, markets, initialAssetId, initialSide, config
     [markets],
   );
 
+  const modeToggle =
+    listedCount > 2 ? (
+      <div ref={modeRef} className={multi.modeSeg} role="group" aria-label="Chart mode">
+        <button type="button" aria-pressed={chartMode === "selected"} onClick={() => pickMode("selected")}>Selected outcome</button>
+        <button type="button" aria-pressed={chartMode === "all"} onClick={() => pickMode("all")}>All outcomes</button>
+      </div>
+    ) : null;
+
   return (
     <div className={styles.page}>
       {extra?.game ? <GameScore game={extra.game} /> : null}
@@ -117,21 +137,13 @@ export function MarketView({ event, markets, initialAssetId, initialSide, config
         <section className={styles.centre} aria-label="Market data">
           {market && outcome ? (
             <>
-              {listedCount > 2 ? (
-                <div className={multi.modeSeg} role="group" aria-label="Chart mode">
-                  <button type="button" aria-pressed={chartMode === "selected"} onClick={() => setChartMode("selected")}>Selected outcome</button>
-                  <button type="button" aria-pressed={chartMode === "all"} onClick={() => setChartMode("all")}>All outcomes</button>
-                </div>
-              ) : null}
               {chartMode === "all" && listedCount > 2 ? (
-                <MultiChart markets={markets} />
+                <MultiChart markets={markets} modeToggle={modeToggle} />
               ) : (
                 <PriceChart
                   assetId={outcome.assetId}
                   label={outcome.label}
-                  outcomes={market.outcomes}
-                  outcomeIndex={side}
-                  onOutcomeChange={setSide}
+                  modeToggle={modeToggle}
                 />
               )}
               <div className={styles.books}>

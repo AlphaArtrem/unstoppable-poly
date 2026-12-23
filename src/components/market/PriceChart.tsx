@@ -1,9 +1,8 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState, type PointerEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type PointerEvent, type ReactNode } from "react";
 import { formatCents, formatFull, nearestPoint, rangeChange, scaleChart, type Padding } from "@/lib/chart";
 import { HISTORY_RANGES, type HistoryDTO, type HistoryRange, type PricePoint } from "@/lib/live-types";
-import { cents } from "./fmt";
 import styles from "./chart.module.css";
 
 const HEIGHT = 240;
@@ -16,13 +15,11 @@ type Result = { key: string; error: string } | { key: string; error?: undefined;
 type Props = {
   assetId: string;
   label: string;
-  /** Yes/No control: the chart follows the selected outcome. */
-  outcomes: { label: string; price: string | null }[];
-  outcomeIndex: number;
-  onOutcomeChange: (index: number) => void;
+  /** "Selected / All outcomes" switch, owned by the page; shown first in the header. */
+  modeToggle?: ReactNode;
 };
 
-export function PriceChart({ assetId, label, outcomes, outcomeIndex, onOutcomeChange }: Props) {
+export function PriceChart({ assetId, label, modeToggle }: Props) {
   const [range, setRange] = useState<HistoryRange>("1d");
   const [result, setResult] = useState<Result | null>(null);
   const [width, setWidth] = useState(320);
@@ -83,13 +80,7 @@ export function PriceChart({ assetId, label, outcomes, outcomeIndex, onOutcomeCh
   return (
     <section className={`card ${styles.chart}`} aria-label={`${label} price history`}>
       <div className={styles.header}>
-        <div className={styles.seg} role="group" aria-label="Outcome">
-          {outcomes.map((o, i) => (
-            <button key={o.label} type="button" aria-pressed={i === outcomeIndex} onClick={() => onOutcomeChange(i)}>
-              {o.label} <span className={styles.mono}>{cents(o.price)}</span>
-            </button>
-          ))}
-        </div>
+        {modeToggle}
         <div className={styles.ranges} role="group" aria-label="Range">
           {HISTORY_RANGES.map((r) => (
             <button key={r} type="button" aria-pressed={r === range} onClick={() => { setRange(r); setHoverT(null); }}>

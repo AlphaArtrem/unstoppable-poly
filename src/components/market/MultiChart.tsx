@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { formatCents, formatTick } from "@/lib/chart";
 import { multiDomain, multiPath, multiTicks, type Series } from "@/lib/multi-chart";
 import { HISTORY_RANGES, type HistoryDTO, type HistoryRange } from "@/lib/live-types";
@@ -17,7 +17,7 @@ const LABELS: Record<HistoryRange, string> = { "1h": "1H", "6h": "6H", "1d": "1D
 type Loaded = { key: string; series: Series[] };
 
 /** One line per market (Yes price) for the event's top markets, on a shared axis. */
-export function MultiChart({ markets }: { markets: MarketDTO[] }) {
+export function MultiChart({ markets, modeToggle }: { markets: MarketDTO[]; modeToggle?: ReactNode }) {
   const top = useMemo(
     () =>
       markets
@@ -65,21 +65,22 @@ export function MultiChart({ markets }: { markets: MarketDTO[] }) {
   return (
     <section className={`card ${styles.chart}`} aria-label="All outcomes price history">
       <div className={styles.header}>
-        <ul className={multi.legend}>
-          {top.map((m, i) => (
-            <li key={m.id}>
-              <i style={{ background: COLORS[i] }} />
-              <span>{m.title}</span>
-              <b className="num">{formatCents(Number(m.outcomes[0]!.price ?? 0))}</b>
-            </li>
-          ))}
-        </ul>
+        {modeToggle}
         <div className={styles.ranges} role="group" aria-label="Range">
           {HISTORY_RANGES.map((r) => (
             <button key={r} type="button" aria-pressed={r === range} onClick={() => setRange(r)}>{LABELS[r]}</button>
           ))}
         </div>
       </div>
+      <ul className={multi.legend}>
+        {top.map((m, i) => (
+          <li key={m.id}>
+            <i style={{ background: COLORS[i] }} />
+            <span>{m.title}</span>
+            <b className="num">{formatCents(Number(m.outcomes[0]!.price ?? 0))}</b>
+          </li>
+        ))}
+      </ul>
       <div ref={box} className={styles.plot} style={{ height: HEIGHT }}>
         {!current && <div className={styles.note}>Loading…</div>}
         {current && !hasData && <div className={styles.note}>No trades in this range</div>}
