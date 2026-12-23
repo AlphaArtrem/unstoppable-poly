@@ -7,7 +7,8 @@ wherever you have an allowed connection. It reuses the app's own palette so it s
 | - | - |
 | `mark.svg` | Primary mark (rounded tile). Source of `src/app/icon.svg` and `favicon.ico`. |
 | `mark-square.svg` | Full-bleed tile for platforms that mask icons themselves (`apple-icon.png`). |
-| `hero.svg` / `hero.png` | README banner, GitHub social preview, `opengraph-image.png` (1280×640). |
+| `hero.svg` / `hero.png` | GitHub social preview, `opengraph-image.png` (1280×640). |
+| `readme-hero.png` | README banner: the promo video's opening slide (1920×1080). Regenerate with `brand/video/promo.py --hero`. |
 | `mark-512.png` | Avatars, docs logo, posts. |
 
 Regenerate every raster file after editing an SVG: `npm run brand`. Text in `hero.svg` uses Inter,

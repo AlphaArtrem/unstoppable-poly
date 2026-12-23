@@ -7,22 +7,27 @@ Pipeline (repo root; the Kokoro venv has Pillow, numpy, scipy, soundfile):
   $PY -I brand/video/score.py      # music bed + SFX + ducked voice -> out/mix.wav
   $PY -I brand/video/promo.py      # frames + mix -> out/usp-promo-16x9.mp4 (-14 LUFS)
   $PY -I brand/video/promo.py --stills   # contact sheet only
+  $PY -I brand/video/promo.py --hero     # opening slide -> brand/readme-hero.png (README image)
 
 Every visual beat is keyed to a phrase mark, so on-screen items appear as the word is spoken.
-Each screenshot shot is one eased push-in toward its focus rect (picture, dim and ring share one
-transform), then holds. Claims: claims.md (C1-C19).
+Screens play inside a drawn laptop. Each shot is one screen with one eased push-in, then the camera
+holds still while the cursor leads the highlight between the parts of that screen; picture, dim, ring
+and cursor share one transform. Claims: claims.md (C1-C19).
 """
 
 from __future__ import annotations
 
 import json
 import math
+import os
 import subprocess
 import sys
+from dataclasses import dataclass
 from functools import lru_cache
+from multiprocessing import Pool
 from pathlib import Path
 
-from PIL import Image, ImageDraw
+from PIL import Image, ImageDraw, ImageFilter
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from render import (  # noqa: E402  (shared brand helpers from the v1 renderer)
@@ -88,54 +93,201 @@ def screenshot(name: str) -> Image.Image:
     return Image.open(ROOT / SHOTS / f"{name}.png").convert("RGB")
 
 
+# ---------- laptop: a generic notebook in the brand palette (no maker's artwork) ----------
+
+SW, SH = 1280, 800  # every screenshot is this size; rects below are in these pixels
+BEZEL = 13
+
+
 @lru_cache(maxsize=None)
-def card_mask(w: int, h: int, r: int = 22) -> Image.Image:
-    mask = Image.new("L", (w, h), 0)
-    ImageDraw.Draw(mask).rounded_rectangle((0, 0, w - 1, h - 1), radius=r, fill=255)
-    return mask
+def laptop(cw: int) -> tuple[Image.Image, tuple[int, int], tuple[int, int, int]]:
+    """Laptop around a cw-wide picture. Returns (sprite, picture offset, (picture h, bar h, lid h))."""
+    s = 3
+    ch = round(cw * SH / SW)
+    bar = max(16, round(cw * 0.024))  # strip above the app where the camera notch sits
+    lid_w, lid_h = cw + 2 * BEZEL, bar + ch + 2 * BEZEL
+    over = round(cw * 0.046)  # how far the base sticks out past the lid
+    base_h, pad = round(cw * 0.03), 40
+    w, h = lid_w + 2 * (over + pad), lid_h + base_h + 2 * pad
+    x0, y0 = over + pad, pad
+
+    shadow = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    ImageDraw.Draw(shadow).ellipse((pad, y0 + lid_h + base_h - 12, w - pad, y0 + lid_h + base_h + 18), fill=(0, 0, 0, 190))
+    shadow = shadow.filter(ImageFilter.GaussianBlur(11))
+
+    big = Image.new("RGBA", (w * s, h * s), (0, 0, 0, 0))
+    d = ImageDraw.Draw(big)
+
+    def box(a, b, c, e):
+        return (a * s, b * s, c * s - 1, e * s - 1)
+
+    # Lid: metal rim, black bezel, then the strip beside the notch.
+    d.rounded_rectangle(box(x0 - 2, y0 - 2, x0 + lid_w + 2, y0 + lid_h + 8), radius=24 * s, fill=(74, 84, 95))
+    d.rounded_rectangle(box(x0, y0, x0 + lid_w, y0 + lid_h + 8), radius=22 * s, fill=(4, 6, 8))
+    px, py = x0 + BEZEL, y0 + BEZEL
+    d.rounded_rectangle(box(px, py, px + cw, py + bar + 14), radius=11 * s, fill=(24, 30, 36))
+    d.rectangle(box(px, py + bar, px + cw, py + bar + 14), fill=INK)
+    nw = round(cw * 0.115)
+    nx = px + (cw - nw) // 2
+    d.rounded_rectangle(box(nx, py - 8, nx + nw, py + bar - 3), radius=8 * s, fill=(4, 6, 8))
+    cy, r = py + (bar - 3) / 2 - 1, 2.6
+    d.ellipse(box(px + cw / 2 - r, cy - r, px + cw / 2 + r, cy + r), fill=(38, 52, 66))
+
+    # Base: seen from the front edge, lit from above, with the finger recess in the middle.
+    bx0, bx1, by0 = pad, w - pad, y0 + lid_h
+    grad = Image.new("RGBA", (1, base_h * s))
+    for i in range(base_h * s):
+        k = i / (base_h * s)
+        top, bottom = (92, 103, 115), (34, 41, 48)
+        grad.putpixel((0, i), tuple(int(a + (b - a) * k**0.7) for a, b in zip(top, bottom)) + (255,))
+    base_img = grad.resize(((bx1 - bx0) * s, base_h * s))
+    mask = Image.new("L", base_img.size, 0)
+    md = ImageDraw.Draw(mask)
+    md.rounded_rectangle((0, -base_h * s, mask.width - 1, mask.height - 1), radius=int(base_h * 0.75) * s, fill=255)
+    big.paste(base_img, (bx0 * s, by0 * s), mask)
+    d.rectangle(box(bx0, by0, bx1, by0 + 2), fill=(126, 138, 151))
+    rw = round(cw * 0.15)
+    rx = (w - rw) // 2
+    d.rounded_rectangle(box(rx, by0 - 8, rx + rw, by0 + round(base_h * 0.36)), radius=7 * s, fill=(44, 52, 60), corners=(False, False, True, True))
+    d.rectangle(box(x0 + 20, by0 - 3, x0 + lid_w - 20, by0), fill=(4, 6, 8))
+    shadow.alpha_composite(big.resize((w, h), Image.Resampling.LANCZOS))
+    return shadow, (px, py + bar), (ch, bar, lid_h)
 
 
-def shot(name: str, focus, u: float, cw: int, ch: int) -> Image.Image:
-    """Screenshot pushed in toward focus by eased progress u, with dim and ring on one transform."""
-    src = screenshot(name)
-    sw, sh = src.size
-    fx0, fy0, fx1, fy1 = focus
-    z_end = clamp(min(sw / ((fx1 - fx0) * 1.25), sh / ((fy1 - fy0) * 1.25)), 1.0, 2.2)
-    z = 1 + (z_end - 1) * u
-    vw, vh = sw / z, sh / z
-    cx = sw / 2 + ((fx0 + fx1) / 2 - sw / 2) * u
-    cy = sh / 2 + ((fy0 + fy1) / 2 - sh / 2) * u
-    x0 = clamp(cx - vw / 2, 0, sw - vw)
-    y0 = clamp(cy - vh / 2, 0, sh - vh)
+@lru_cache(maxsize=None)
+def screen_mask(w: int, h: int) -> Image.Image:
+    """Square at the top (it meets the notch strip), rounded at the bottom like the display."""
+    mask = Image.new("L", (w * 3, h * 3), 0)
+    ImageDraw.Draw(mask).rounded_rectangle((0, -60, w * 3 - 1, h * 3 - 1), radius=33, fill=255)
+    return mask.resize((w, h), Image.Resampling.LANCZOS)
+
+
+@lru_cache(maxsize=None)
+def pointer() -> Image.Image:
+    """Arrow cursor with its tip at (12, 8), drawn at twice its on-screen size."""
+    s = 4
+    img = Image.new("RGBA", (92 * s, 112 * s), (0, 0, 0, 0))
+    tip = [(12, 8), (12, 78), (28, 63), (39, 90), (52, 84), (41, 58), (63, 57)]
+    pts = [(x * s, y * s) for x, y in tip]
+    shade = Image.new("RGBA", img.size, (0, 0, 0, 0))
+    ImageDraw.Draw(shade).polygon([(x + 3 * s, y + 6 * s) for x, y in pts], fill=(0, 0, 0, 170))
+    img.alpha_composite(shade.filter(ImageFilter.GaussianBlur(4 * s)))
+    d = ImageDraw.Draw(img)
+    d.line(pts + pts[:2], fill=INK, width=7 * s, joint="curve")
+    d.polygon(pts, fill=(248, 250, 252))
+    return img.resize((92, 112), Image.Resampling.LANCZOS)
+
+
+# ---------- shots: one screen, one push-in, then the cursor leads the highlight around it ----------
+
+PUSH_AT, PUSH_DUR = 0.25, 1.0  # the cursor sets off first, then the camera follows
+RING_DUR = 0.6
+CURSOR_DUR = 0.75
+CROSSFADE = 0.3
+
+
+@dataclass(frozen=True)
+class Shot:
+    start: float
+    name: str
+    view: tuple  # (x, y, width) of the picture once pushed in; the height follows the 16:10 screen
+    rings: tuple  # ((time, rect), ...): the highlight eases to each rect from its time
+    cursor: tuple  # ((time, (x, y), clicks), ...): the pointer eases to each point from its time
+    swap: tuple | None = None  # (time, screenshot): the screen's own state change after a click
+
+
+def track(points, t, dur):
+    """Value at t of a track that starts at its first point and eases to each later one."""
+    cur = points[0][1]
+    for at, value in points[1:]:
+        k = ease_in_out((t - at) / dur)
+        cur = tuple(a + (b - a) * k for a, b in zip(cur, value))
+    return cur
+
+
+def push(shot: Shot, t: float) -> float:
+    return ease_in_out((t - shot.start - PUSH_AT) / PUSH_DUR)
+
+
+def window(shot: Shot, t: float) -> tuple[float, float, float]:
+    u = push(shot, t)
+    vx, vy, vw = shot.view
+    return vx * u, vy * u, SW + (vw - SW) * u
+
+
+def picture(shot: Shot, t: float, cw: int, ch: int) -> Image.Image:
+    """The screen at time t with dim and ring, all through the same window transform."""
+    x0, y0, vw = window(shot, t)
     scale = vw / cw
-    pic = src.transform((cw, ch), Image.Transform.AFFINE, (scale, 0, x0, 0, scale, y0), Image.Resampling.BICUBIC).convert("RGBA")
-    rx0, ry0, rx1, ry1 = ((fx0 - x0) / scale, (fy0 - y0) / scale, (fx1 - x0) / scale, (fy1 - y0) / scale)
-    dim = Image.new("RGBA", (cw, ch), (0, 0, 0, int(130 * u)))
-    ImageDraw.Draw(dim).rounded_rectangle((rx0, ry0, rx1, ry1), radius=14, fill=(0, 0, 0, 0))
-    pic.alpha_composite(dim)
-    ImageDraw.Draw(pic).rounded_rectangle((rx0 - 3, ry0 - 3, rx1 + 3, ry1 + 3), radius=16, outline=MINT + (int(255 * u),), width=4)
-    pic.putalpha(card_mask(cw, ch))
+    src = screenshot(shot.name)
+    if shot.swap and t > shot.swap[0]:
+        src = Image.blend(src, screenshot(shot.swap[1]), clamp((t - shot.swap[0]) / 0.16))
+    pic = src.transform((cw, ch), Image.Transform.AFFINE, (scale, 0, x0, 0, scale, y0), Image.Resampling.BICUBIC)
+    u = push(shot, t)
+    if u <= 0:
+        return pic
+    # Overlay drawn at 2x so the ring glides in half-pixel steps with the picture.
+    rx0, ry0, rx1, ry1 = track(shot.rings, t, RING_DUR)
+    r = [2 * v for v in ((rx0 - x0) / scale, (ry0 - y0) / scale, (rx1 - x0) / scale, (ry1 - y0) / scale)]
+    hole = Image.new("L", (cw * 2, ch * 2), int(100 * u))
+    ImageDraw.Draw(hole).rounded_rectangle(r, radius=24, fill=0)
+    ring = Image.new("L", (cw * 2, ch * 2), 0)
+    ImageDraw.Draw(ring).rounded_rectangle((r[0] - 6, r[1] - 6, r[2] + 6, r[3] + 6), radius=30, outline=int(255 * u), width=7)
+    pic.paste((0, 0, 0), (0, 0), hole.reduce(2))
+    pic.paste(MINT, (0, 0), ring.reduce(2))
     return pic
 
 
-def shot_sequence(frame, seq, t, box, dur):
-    """seq: [(start, name, focus)], cut on phrase marks; each shot pushes in over ~1.6 s then holds."""
-    x, y, cw, ch = box
-    card_in = ease_out(t / 0.5)
-    border = Image.new("RGBA", (cw + 6, ch + 6), (0, 0, 0, 0))
-    ImageDraw.Draw(border).rounded_rectangle((0, 0, cw + 5, ch + 5), radius=25, outline=EDGE, width=3)
-    place(frame, border, x - 3, y - 3, card_in, (1 - card_in) * 40)
-    for i, (start, name, focus) in enumerate(seq):
-        end = seq[i + 1][0] if i + 1 < len(seq) else dur
-        if not (start - 0.001 <= t < end + 0.15):
-            continue
-        span = min(1.8, max(0.8, (end - start) * 0.8))
-        u = ease_in_out((t - start - 0.1) / span)
-        pic = shot(name, focus, u, cw, ch)
-        a = card_in if i == 0 else ease_out((t - start) / 0.16)
-        if t > end:  # brief overlap so the next shot crossfades over this one
-            a = 1.0
-        place(frame, pic, x, y, a, (1 - card_in) * 40 if i == 0 else 0)
+def cursor_tracks(seq, cw):
+    """Per shot, its cursor points starting from wherever the pointer was on the display."""
+    out, on_screen = [], (cw * 0.52, cw * 0.56)
+    for i, s in enumerate(seq):
+        x0, y0, vw = window(s, s.start)
+        origin = (x0 + on_screen[0] * vw / cw, y0 + on_screen[1] * vw / cw)
+        pts = ((s.start, origin),) + tuple((at, p) for at, p, _ in s.cursor)
+        out.append(pts)
+        if i + 1 < len(seq):
+            end = seq[i + 1].start
+            x, y = track(pts, end, CURSOR_DUR)
+            x0, y0, vw = window(s, end)
+            on_screen = ((x - x0) * cw / vw, (y - y0) * cw / vw)
+    return out
+
+
+def draw_cursor(pic, shot, points, t, cw):
+    x0, y0, vw = window(shot, t)
+    sx, sy = track(points, t, CURSOR_DUR)
+    x, y = (sx - x0) * cw / vw, (sy - y0) * cw / vw
+    press = 0.0
+    for at, _, clicks in shot.cursor:
+        age = t - at - CURSOR_DUR
+        if clicks and 0 <= age < 0.5:
+            press = max(press, math.sin(math.pi * clamp(age / 0.22)))
+            p, r = age / 0.5, 8 + 30 * ease_out(age / 0.5)
+            wave = Image.new("RGBA", (96 * 2, 96 * 2), (0, 0, 0, 0))
+            ImageDraw.Draw(wave).ellipse((96 - 2 * r, 96 - 2 * r, 96 + 2 * r, 96 + 2 * r), fill=MINT + (int(70 * (1 - p)),), outline=MINT + (int(230 * (1 - p)),), width=6)
+            pic.paste(MINT, (int(x) - 48, int(y) - 48), wave.reduce(2).getchannel("A"))
+    # Fractional placement keeps the slow ends of each move smooth.
+    z = 2 * (1 + 0.14 * press)
+    left, top = math.floor(x) - 10, math.floor(y) - 8
+    ox, oy = x - left, y - top
+    arrow = pointer().transform((64, 72), Image.Transform.AFFINE, (z, 0, 12 - ox * z, 0, z, 8 - oy * z), Image.Resampling.BICUBIC)
+    pic.paste(arrow.convert("RGB"), (left, top), arrow.getchannel("A"))
+
+
+def screen_scene(frame, seq, t, x, y, cw):
+    """Draw the laptop with its lid's top-left corner at (x, y) and play seq on it."""
+    body, (px, py), (ch, _, _) = laptop(cw)
+    i = max(k for k, s in enumerate(seq) if k == 0 or t >= s.start)
+    pic = picture(seq[i], t, cw, ch)
+    if i > 0 and t < seq[i].start + CROSSFADE:
+        before = picture(seq[i - 1], seq[i].start, cw, ch)
+        pic = Image.blend(before, pic, ease_in_out((t - seq[i].start) / CROSSFADE))
+    draw_cursor(pic, seq[i], cursor_tracks(seq, cw)[i], t, cw)
+    full = body.copy()
+    full.paste(pic, (px, py), screen_mask(cw, ch))
+    k = ease_out(t / 0.5)
+    place(frame, full, x - (px - BEZEL), y - 40, k, (1 - k) * 40)
 
 
 # ---------- glyphs (vector, drawn once) ----------
@@ -179,7 +331,11 @@ def glyph(kind: str, size: int = 96) -> Image.Image:
 
 @lru_cache(maxsize=1)
 def backdrop() -> Image.Image:
-    """Grid larger than the frame so it can drift; mint glow bottom right, coral faint top left."""
+    """Grid larger than the frame so it can drift; mint glow bottom right, coral faint top left.
+
+    PIL's radial gradient is 180 at the middle of each edge (255 only in the corners), so the glow
+    fades to nothing at 180; otherwise its square outline shows.
+    """
     gw, gh = W + 80, H + 80
     bg = Image.new("RGB", (gw, gh), INK)
     d = ImageDraw.Draw(bg)
@@ -188,7 +344,7 @@ def backdrop() -> Image.Image:
     for y in range(0, gh, 48):
         d.line((0, y, gw, y), fill=(22, 28, 34))
     for colour, (px, py), size, strength in ((MINT, (gw - 900, gh - 800), 1700, 0.12), (CORAL, (-700, -800), 1500, 0.05)):
-        glow = Image.radial_gradient("L").resize((size, size)).point(lambda v, s=strength: int((255 - v) * s))
+        glow = Image.radial_gradient("L").resize((size, size)).point(lambda v, s=strength: int(max(0, 180 - v) * 255 / 180 * s))
         mask = Image.new("L", (gw, gh), 0)
         mask.paste(glow, (px, py))
         bg = Image.composite(Image.new("RGB", (gw, gh), colour), bg, mask)
@@ -237,28 +393,33 @@ def s_intro(f, t, mk, dur):
     reveal(f, name, x, 400, t, mk["Unstoppable Poly"] - 0.1)
     sub = text_sprite("A Polymarket trading terminal you run yourself.", "medium", 44, MUTED, max_w=680)
     reveal(f, sub, x, 540, t, mk["a Polymarket trading terminal"] - 0.1)
-    term = pill("$ npm start  →  127.0.0.1:3000", "mono", 30, MINT, PANEL, EDGE)
+    term = pill("$ npm start  →  127.0.0.1:3737", "mono", 30, MINT, PANEL, EDGE)
     reveal(f, term, x, 700, t, mk["a Polymarket trading terminal"] + 0.9)
-    shot_sequence(f, [(0.0, "home", (18, 172, 960, 440))], t - 0.3, (980, 250, 820, 512), dur)
+    screen_scene(f, [
+        Shot(0.0, "home", (4, 86, 970), ((0, (18, 172, 960, 441)),), ((0.2, (730, 330), False),)),
+    ], t - 0.3, 960, 230, 830)
 
 
 def s_unstoppable(f, t, mk, dur):
     bug(f, t)
     kicker(f, "UNSTOPPABLE BY DESIGN", M, 190, t)
     y = 260
-    for label, key in (("Hosted service", "No hosted service"), ("Telemetry", "No telemetry"), ("Country gate", "no country gate")):
+    for label, key in (("Hosted service", "No hosted service"), ("Tracking", "No tracking"), ("Geo-blocking", "no geo-blocking")):
         at = mk[key]
         s = text_sprite(label, "bold", 92, TEXT, max_w=1000)
-        k = reveal(f, s, M, y, t, at - 0.15)
-        # Coral strike drawn across the word as "No ..." is spoken.
-        p = ease_in_out((t - at - 0.15) / 0.35)
+        # As "No ..." is spoken the word fades back and a soft grey line is drawn through it.
+        p = ease_in_out((t - at - 0.2) / 0.45)
+        k = ease_out((t - at + 0.15) / 0.45)
+        rise = (1 - k) * 30
+        place(f, s, M, y, k * (1 - p), rise)
+        place(f, text_sprite(label, "bold", 92, FAINT, max_w=1000), M, y, k * p, rise)
         if p > 0:
-            # Dim the word as it is struck, then draw the strike on top.
-            place(f, Image.new("RGBA", (s.width, 110), INK + (int(120 * p),)), M, y, 1.0)
             mid = y + int(92 * 0.62)
-            ImageDraw.Draw(f).line([(M - 8, mid), (M - 8 + (s.width + 8) * p, mid)], fill=CORAL + (int(255 * k),), width=9)
+            strike = Image.new("RGBA", (s.width + 28, 6), (0, 0, 0, 0))
+            ImageDraw.Draw(strike).rounded_rectangle((0, 0, max(6, strike.width * p) - 1, 5), radius=3, fill=MUTED)
+            place(f, strike, M - 14, mid - 3, 1.0)
         y += 140
-    line = text_sprite("The order book only sees the connection you trade from.", "medium", 44, MINT, max_w=900)
+    line = text_sprite("Polymarket's order book decides by IP.", "medium", 44, MINT, max_w=900)
     reveal(f, line, M, y + 40, t, mk["Polymarket's order book"] - 0.1)
     # The brand mark: a wall the price line breaks through, drawn across the scene.
     size = 470
@@ -327,40 +488,52 @@ def feature_list(f, t, items, x, y, size=46, gap=88):
 def s_trade(f, t, mk, dur):
     bug(f, t)
     kicker(f, "EVERYTHING YOU NEED TO TRADE", M, 190, t)
-    reveal(f, text_sprite("The full trading flow", "bold", 64, TEXT, max_w=700), M, 240, t, 0.1)
+    reveal(f, text_sprite("The full trading flow", "bold", 54, TEXT, max_w=620), M, 240, t, 0.1)
     feature_list(f, t, [
-        ("Live markets and search", mk["live markets"]),
-        ("Charts", mk["charts"]),
-        ("Live order book", mk["live order book"]),
-        ("Limit and market orders", mk["limit and market orders"]),
-        ("Portfolio", mk["portfolio"]),
-        ("Deposit and withdraw", mk["deposits"]),
+        ("Live markets and search", mk["Search live markets"]),
+        ("Charts", mk["Read the charts"]),
+        ("Live order book", mk["Watch the live order book"]),
+        ("Limit and market orders", mk["Place limit and market orders"]),
+        ("Portfolio", mk["Track your portfolio"]),
+        ("Deposit and withdraw", mk["Deposit and withdraw"]),
     ], M, 360, size=42, gap=82)
-    shot_sequence(f, [
-        (0.0, "search", (590, 10, 960, 420)),
-        (mk["charts"], "event", (260, 270, 1110, 545)),
-        (mk["live order book"], "event", (520, 545, 1110, 790)),
-        (mk["limit and market orders"], "ticket-limit", (980, 220, 1262, 760)),
-        (mk["portfolio"], "portfolio", (330, 172, 950, 290)),
-        (mk["deposits"], "deposit", (356, 120, 924, 680)),
-    ], t, (900, 250, 900, 562), dur)
+    # Rects measured on the 1280x800 captures. Chart, book and ticket are one screen, so one shot.
+    chart, book, ticket = mk["Read the charts"], mk["Watch the live order book"], mk["Place limit and market orders"]
+    folio, funds = mk["Track your portfolio"], mk["Deposit and withdraw"]
+    limit_click = ticket + 0.8 + CURSOR_DUR
+    deposit_click = funds - 0.5 + CURSOR_DUR
+    screen_scene(f, [
+        Shot(0.0, "search", (420, 0, 800), ((0, (590, 9, 963, 420)),), ((0.2, (800, 30), False), (mk["Search live markets"], (850, 122), False))),
+        Shot(chart - 0.5, "event", (276, 176, 998),
+             ((0, (292, 238, 928, 552)), (book - 0.15, (292, 564, 634, 796)), (ticket - 0.15, (940, 238, 1260, 796))),
+             ((chart - 0.45, (640, 420), False), (book - 0.4, (408, 672), False), (ticket - 0.4, (993, 399), False), (ticket + 0.8, (1048, 399), True)),
+             (limit_click + 0.08, "ticket-limit")),
+        Shot(folio - 0.5, "portfolio", (8, 5, 1264),
+             ((0, (18, 172, 948, 288)), (funds - 0.25, (1108, 120, 1266, 160))),
+             ((folio - 0.45, (580, 192), False), (funds - 0.5, (1166, 148), True))),
+        Shot(deposit_click + 0.25, "deposit", (160, 98, 960), ((0, (356, 120, 924, 680)),), ((deposit_click + 0.5, (650, 366), False),)),
+    ], t, 778, 185, 1000)
 
 
 def s_pro(f, t, mk, dur):
     bug(f, t)
     kicker(f, "PLUS PRO TOOLS", M, 190, t)
-    reveal(f, text_sprite("Built in, run by the app", "bold", 64, TEXT, max_w=700), M, 240, t, 0.1)
+    reveal(f, text_sprite("Built in, run by the app", "bold", 54, TEXT, max_w=620), M, 240, t, 0.1)
     feature_list(f, t, [
-        ("TWAP", mk["TWAP"]),
-        ("Take-profit and stop-loss", mk["take-profit"]),
-        ("Price alerts", mk["price alerts"]),
-        ("CSV export", mk["CSV export"]),
-    ], M, 380, size=46, gap=92)
-    shot_sequence(f, [
-        (0.0, "automate-twap", (978, 370, 1262, 785)),
-        (mk["price alerts"], "alerts", (20, 240, 980, 500)),
-        (mk["CSV export"], "portfolio", (1060, 290, 1270, 355)),
-    ], t, (900, 250, 900, 562), dur)
+        ("TWAP", mk["TWAP orders"]),
+        ("Take-profit and stop-loss", mk["Take-profit"]),
+        ("Price alerts", mk["Price alerts"]),
+        ("CSV export", mk["And CSV export"]),
+    ], M, 360, size=42, gap=82)
+    tpsl, alerts, csv = mk["Take-profit"], mk["Price alerts"], mk["And CSV export"]
+    screen_scene(f, [
+        # TWAP form and the TP / SL tab share the ticket's Pro panel, so the highlight moves between them.
+        Shot(0.0, "automate-twap", (476, 292, 800),
+             ((0, (948, 422, 1252, 728)), (tpsl - 0.15, (951, 424, 1105, 476))),
+             ((0.2, (1196, 460), False), (tpsl - 0.4, (1054, 460), False))),
+        Shot(alerts - 0.5, "alerts", (6, 88, 984), ((0, (18, 246, 978, 514)),), ((alerts - 0.45, (790, 372), False),)),
+        Shot(csv - 0.5, "portfolio", (476, 92, 800), ((0, (1082, 306, 1252, 343)),), ((csv - 0.45, (1168, 334), False),)),
+    ], t, 778, 185, 1000)
 
 
 @lru_cache(maxsize=None)
@@ -499,8 +672,8 @@ def render_frame(timeline, scene, gt):
     if last:
         fade = min(fade, ease_out((scene["duration"] - t) / 0.8))
     frame = base(gt)
+    frame.alpha_composite(vignette())  # under the content, so it never greys text near the edges
     place(frame, layer, 0, 0, fade)
-    frame.alpha_composite(vignette())
     if with_captions:
         captions(frame, gt, timeline["captions"])
     return frame.convert("RGB")
@@ -513,8 +686,30 @@ def scene_at(timeline, gt):
     return timeline["scenes"][-1]
 
 
+TIMELINE: dict = {}
+
+
+def load_timeline() -> None:
+    TIMELINE.update(json.loads((OUT / "timeline.json").read_text()))
+
+
+def frame_at(gt: float) -> Image.Image:
+    return render_frame(TIMELINE, scene_at(TIMELINE, gt), gt)
+
+
+def frame_bytes(n: int) -> bytes:
+    return frame_at(n / FPS).tobytes()
+
+
 def main() -> int:
-    timeline = json.loads((OUT / "timeline.json").read_text())
+    load_timeline()
+    timeline = TIMELINE
+    if "--hero" in sys.argv:
+        hook = timeline["scenes"][0]
+        hero = ROOT / "brand" / "readme-hero.png"
+        frame_at(hook["start"] + hook["duration"] - 0.4).save(hero, optimize=True)  # fully drawn, before the fade
+        print(hero)
+        return 0
     if "--stills" in sys.argv:
         picks = []
         for s in timeline["scenes"]:
@@ -545,9 +740,11 @@ def main() -> int:
     ]
     proc = subprocess.Popen(cmd, stdin=subprocess.PIPE)
     assert proc.stdin is not None
-    for n in range(frames):
-        gt = n / FPS
-        proc.stdin.write(render_frame(timeline, scene_at(timeline, gt), gt).tobytes())
+    # Frames are independent: render them on half the cores, in batches so memory stays bounded.
+    with Pool(max(1, (os.cpu_count() or 2) // 2), initializer=load_timeline) as pool:
+        for first in range(0, frames, 64):
+            for raw in pool.map(frame_bytes, range(first, min(first + 64, frames)), chunksize=4):
+                proc.stdin.write(raw)
     proc.stdin.close()
     code = proc.wait()
     if code != 0:

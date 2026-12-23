@@ -1,7 +1,7 @@
 """Build the promo timeline from the recorded voice: scene starts on a beat grid, captions from pauses.
 
 Scene i starts on a beat; its voice starts LEAD seconds later; the scene lasts at least its voice
-plus TAIL, rounded up to whole beats, so every cut lands on the music's beat.
+plus TAIL (or its own "tail" from narration.json), rounded up to whole beats, so every cut lands on the music's beat.
 Caption cues are sentences (long ones split at a comma), timed from the silences detected in the
 scene's own audio rather than from text length.
 
@@ -87,7 +87,7 @@ def main() -> None:
         audio, rate = sf.read(VOICE / f"{scene['id']}.wav", dtype="float32")
         voice_len = len(audio) / rate
         last = i == len(narration["scenes"]) - 1
-        need = LEAD + voice_len + (END_HOLD if last else TAIL)
+        need = LEAD + voice_len + (END_HOLD if last else scene.get("tail", TAIL))
         beats = math.ceil(need / BEAT)
         duration = beats * BEAT
         voice_at = t + LEAD

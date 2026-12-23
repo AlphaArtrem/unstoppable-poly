@@ -33,7 +33,7 @@
     },
     {
       "id": "v03-unstoppable",
-      "text": "No hosted service. No telemetry. And no country gate inside the app. Polymarket's order book only sees the connection you trade from.",
+      "text": "No hosted service. No tracking. And no geo-blocking in the app. Polymarket's order book decides by your IP address.",
       "claims": [
         "C3",
         "C5",
@@ -41,8 +41,8 @@
       ],
       "marks": [
         "No hosted service",
-        "No telemetry",
-        "no country gate",
+        "No tracking",
+        "no geo-blocking",
         "Polymarket's order book"
       ]
     },
@@ -74,7 +74,7 @@
     },
     {
       "id": "v05-trade",
-      "text": "Everything you need to trade: live markets and search, charts, a live order book, limit and market orders, your portfolio, deposits and withdrawals.",
+      "text": "Everything you need to trade. Search live markets. Read the charts. Watch the live order book. Place limit and market orders. Track your portfolio. Deposit and withdraw.",
       "claims": [
         "C9",
         "C10",
@@ -82,26 +82,42 @@
         "C17"
       ],
       "marks": [
-        "live markets",
-        "charts",
-        "live order book",
-        "limit and market orders",
-        "portfolio",
-        "deposits"
+        "Search live markets",
+        "Read the charts",
+        "Watch the live order book",
+        "Place limit and market orders",
+        "Track your portfolio",
+        "Deposit and withdraw"
+      ],
+      "tail": 1.9,
+      "gaps": [
+        0.4,
+        0.4,
+        1.2,
+        0.7,
+        1.3,
+        1.1
       ]
     },
     {
       "id": "v06-pro",
-      "text": "Plus pro tools: TWAP, take-profit and stop-loss, price alerts, and CSV export.",
+      "text": "Plus pro tools. TWAP orders. Take-profit and stop-loss. Price alerts. And CSV export.",
       "claims": [
         "C11",
         "C18"
       ],
       "marks": [
-        "TWAP",
-        "take-profit",
-        "price alerts",
-        "CSV export"
+        "TWAP orders",
+        "Take-profit",
+        "Price alerts",
+        "And CSV export"
+      ],
+      "tail": 0.7,
+      "gaps": [
+        0.5,
+        0.5,
+        0.5,
+        1.5
       ]
     },
     {

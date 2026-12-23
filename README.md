@@ -1,6 +1,6 @@
 # Unstoppable Poly
 
-![Unstoppable Poly](brand/hero.png)
+![Unstoppable Poly: Prediction markets. From anywhere.](brand/readme-hero.png)
 
 [![CI](https://github.com/AlphaArtrem/unstoppable-poly/actions/workflows/ci.yml/badge.svg)](https://github.com/AlphaArtrem/unstoppable-poly/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)

@@ -25,6 +25,7 @@ RNG = np.random.default_rng(7)  # fixed seed: identical noise on every render
 A4 = 440.0
 MUSIC_GAIN = 0.32  # bed level under the voice (about -10 dB)
 SFX_GAIN = 0.55
+DUCK_BRIDGE = 3.2  # seconds; pauses shorter than this keep the music down
 
 
 def hz(semitones_from_a4: float) -> float:
@@ -75,7 +76,7 @@ def saw(freq: float, n: int, partials: int = 10) -> np.ndarray:
 
 def envelope(n: int, attack: float, release: float) -> np.ndarray:
     env = np.ones(n)
-    a, r = int(attack * SR), int(release * SR)
+    a, r = min(n, int(attack * SR)), min(n, int(release * SR))  # the last bar can be shorter than either
     if a:
         env[:a] = np.linspace(0, 1, a)
     if r:
@@ -253,6 +254,10 @@ def duck(voice: np.ndarray) -> np.ndarray:
     k = int(0.05 * SR)
     env = np.convolve(env, np.ones(k) / k, mode="same")
     on = (env > 0.01).astype(float)
+    # Stay ducked through the short pauses between sentences, so the bed does not pump up and down.
+    speech = np.flatnonzero(on)
+    for a in np.flatnonzero((np.diff(speech) > 1) & (np.diff(speech) < DUCK_BRIDGE * SR)):
+        on[speech[a] : speech[a + 1]] = 1.0
     attack, release = int(0.06 * SR), int(0.45 * SR)
     smooth = np.convolve(on, np.ones(attack) / attack, mode="same")
     smooth = np.maximum(smooth, np.convolve(on, np.ones(release) / release, mode="same"))
