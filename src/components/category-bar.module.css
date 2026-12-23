@@ -5,4 +5,9 @@
 .bar a:hover { color: var(--text); text-decoration: none; }
 .bar a[aria-current="page"] { color: var(--text); border-bottom-color: var(--c-mint); }
 .sep { flex: none; width: 1px; height: 16px; margin: 0 8px; background: var(--border-strong); }
-@media (max-width: 640px) { .bar { padding: 0 8px; } }
+/* Touch layout: only on Browse, where it is used; elsewhere it would push the page down. */
+@media (max-width: 900px) {
+  .bar { padding: 0 4px; }
+  .bar[data-browse="false"] { display: none; }
+  .bar a { min-height: 44px; font-size: 14px; }
+}

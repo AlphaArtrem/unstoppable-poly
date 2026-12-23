@@ -50,14 +50,14 @@ export function Leaderboard() {
         {!res.loading && !res.error && rows.length === 0 ? <p className={styles.empty}>No traders for this window.</p> : null}
         {rows.length > 0 ? (
           <div className={styles.scroll}>
-            <table className="table-dense">
+            <table className={`table-dense cards-sm ${styles.leaders}`}>
               <thead>
                 <tr><th scope="col">#</th><th scope="col">Trader</th><th scope="col" className="num">Profit</th><th scope="col" className="num">Volume</th></tr>
               </thead>
               <tbody>
                 {rows.map((r) => (
                   <tr key={r.wallet}>
-                    <td className="num">{r.rank}</td>
+                    <td className="num muted">{r.rank}</td>
                     <td><Link className={styles.who} href={`/profile/${r.wallet}`}><Avatar name={r.name} src={r.avatar} />{r.name}</Link></td>
                     <td className={`num ${tone(r.pnl) === "pos" ? styles.pos : tone(r.pnl) === "neg" ? styles.neg : ""}`}>{signedUsd(r.pnl)}</td>
                     <td className="num">{usd(r.volume)}</td>

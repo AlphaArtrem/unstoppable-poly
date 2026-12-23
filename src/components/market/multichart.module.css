@@ -8,3 +8,7 @@
 .modeSeg button { font: inherit; font-size: 13px; font-weight: 600; min-height: 36px; padding: 0 12px; border: 0; border-radius: 6px; cursor: pointer; color: #93a0ad; background: transparent; }
 .modeSeg button[aria-pressed="true"] { background: #1e252d; color: #e6eaee; }
 .modeSeg button:focus-visible { outline: 2px solid #4fd1a5; outline-offset: 1px; }
+@media (max-width: 900px) {
+  .modeSeg { display: flex; width: 100%; }
+  .modeSeg button { flex: 1; padding: 0 6px; }
+}

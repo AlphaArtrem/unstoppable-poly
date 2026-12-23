@@ -156,7 +156,7 @@ export function AutomationList() {
         ) : (
           <section className={`card ${styles.panelCard}`} aria-label="Rules">
             <div className={styles.scroll}>
-              <table className={`table-dense ${styles.table}`}>
+              <table className={`table-dense cards-sm ${styles.table}`}>
                 <thead>
                   <tr>
                     <th>Market</th>
@@ -173,15 +173,15 @@ export function AutomationList() {
                     return (
                       <Fragment key={r.id}>
                         <tr>
-                          <td>
+                          <td data-cell="title">
                             <Link href={`/market/${encodeURIComponent(r.spec.eventSlug)}`} style={{ fontWeight: 500 }}>{r.spec.label}</Link>
                           </td>
-                          <td className={`num ${styles.rule}`}>{describeRule(r.spec)}</td>
-                          <td>
+                          <td className={`num ${styles.rule}`} data-cell="full">{describeRule(r.spec)}</td>
+                          <td data-label="Status">
                             <span className={`${styles.tag} ${STATUS_CLASS[r.status]}`}>{STATUS_LABEL[r.status]}</span>
                             {r.error ? <div className={styles.rowError}>{r.error}</div> : null}
                           </td>
-                          <td>
+                          <td data-label="Progress">
                             {prog.pct === null ? (
                               <span className="muted">{prog.text}</span>
                             ) : (
@@ -193,8 +193,8 @@ export function AutomationList() {
                               </>
                             )}
                           </td>
-                          <td className="num">{r.lastPrice === null ? "—" : formatCents(r.lastPrice)}</td>
-                          <td className="num">
+                          <td className="num" data-label="Last price">{r.lastPrice === null ? "—" : formatCents(r.lastPrice)}</td>
+                          <td className="num" data-cell="actions">
                             <span className={styles.actions}>
                               <button type="button" className="chip" aria-expanded={open.has(r.id)} onClick={() => toggle(r.id)}>
                                 Executions ({r.executions.length})
@@ -214,7 +214,7 @@ export function AutomationList() {
                         </tr>
                         {open.has(r.id) && (
                           <tr className={styles.execRow}>
-                            <td colSpan={6}>
+                            <td colSpan={6} data-cell="full">
                               {r.executions.length === 0 ? (
                                 <span className="muted">No executions yet.</span>
                               ) : (

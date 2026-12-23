@@ -29,7 +29,7 @@ export function HeaderAccount() {
   return (
     <>
       {cash ? <span className={`${styles.cash} num`} data-slot="cash" title="Cash" aria-label={`Cash ${cash}`}>{cash}</span> : null}
-      <AccountMenu fallbackAddress={data?.wallet} />
+      <AccountMenu fallbackAddress={data?.wallet} cash={cash} />
     </>
   );
 }

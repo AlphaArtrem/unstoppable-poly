@@ -1,0 +1,84 @@
+<!doctype html>
+<!--
+  Promo images for the README and GitHub's social preview, composed from real app screens.
+
+  Regenerate (repo root):
+    npm run build
+    node brand/promo/capture.mjs    real UI, made-up account data  -> brand/promo/tiles/
+    node brand/promo/render.mjs     this page, one PNG per layout  -> .github/assets/
+    npm run brand                   copies the hero to the app and docs link-preview images
+
+  Preview one layout: open promo.html?image=hero|mobile|browse|trade|manage at 1280x640.
+  Colours and fonts come from the app's own tokens in src/app/globals.css. The app has a single, dark
+  theme, so there is no light version.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Unstoppable Poly promo</title>
+<link rel="stylesheet" href="../../src/app/globals.css">
+<style>
+  html, body { width: 1280px; height: 640px; overflow: hidden; }
+  .stage { position: fixed; inset: 0; background:
+    radial-gradient(700px 520px at 100% 100%, color-mix(in srgb, var(--c-mint) 13%, transparent), transparent),
+    radial-gradient(560px 420px at 0% 0%, color-mix(in srgb, var(--c-coral) 7%, transparent), transparent), var(--c-bg); }
+  .copy { position: absolute; z-index: 2; left: 64px; top: 0; bottom: 0; width: 390px; display: flex; flex-direction: column; justify-content: center; }
+  .copy img { width: 64px; margin-bottom: 26px; }
+  .cap { font: 500 15px/1 var(--font-num); letter-spacing: .14em; text-transform: uppercase; color: var(--c-mint); }
+  h1 { margin: 18px 0 20px; font-size: 62px; line-height: 1.02; letter-spacing: -.035em; font-weight: 750; }
+  .small h1 { font-size: 48px; }
+  .copy p { margin: 0; font-size: 23px; line-height: 1.4; color: var(--c-secondary); max-width: 370px; }
+  .fade { position: absolute; left: 450px; right: 0; top: 0; bottom: 0; overflow: hidden;
+    --x: linear-gradient(to right, transparent, #000 14%, #000 94%, transparent);
+    --y: linear-gradient(to bottom, transparent, #000 15%, #000 85%, transparent);
+    -webkit-mask-image: var(--x), var(--y); -webkit-mask-composite: source-in;
+    mask-image: var(--x), var(--y); mask-composite: intersect; }
+  .grid { position: absolute; left: 50%; top: 50%; display: flex; gap: 18px; width: var(--w); align-items: center;
+    transform: translate(-50%, -50%) perspective(1800px) rotateX(10deg) rotateY(-14deg) rotateZ(-4deg); }
+  .col { flex: var(--f, 1) 1 0; min-width: 0; display: flex; flex-direction: column; gap: 18px; translate: 0 var(--dy, 0); }
+  .tile { display: block; width: 100%; border-radius: 12px; box-shadow: var(--shadow-pop); outline: 1px solid var(--c-border-strong); outline-offset: -1px; }
+  .tile.phone { border-radius: 30px; border: 7px solid var(--c-raised-2); outline: 1px solid var(--c-hover-border); outline-offset: 0; }
+</style>
+</head>
+<body>
+<div class="stage"><div class="copy" id="copy"></div><div class="fade"><div class="grid" id="grid"></div></div></div>
+<script>
+  // Column: [top offset px, flex, tiles...]; "phone-*" tiles get a device border.
+  const LAYOUTS = {
+    hero: { cap: "unstoppable-poly", title: "Unstoppable Poly", text: "A self-hosted Polymarket terminal you can reach from anywhere.", w: 800, cols: [
+      [0, 1.2, "card-nba", "chart-multi", "positions", "card-eth"],
+      [-10, 0.85, "pnl", "phone-market", "card-gta"],
+      [10, 0.95, "card-btc", "ticket", "book"]] },
+    mobile: { cap: "On your phone", title: "The full terminal, pocket size", text: "Browse, trade and manage positions in a touch layout.", w: 780, cols: [
+      [-50, 1, "phone-alerts", "phone-home", "phone-portfolio"],
+      [40, 1, "phone-automation", "phone-market", "phone-positions"],
+      [-30, 1, "phone-book", "phone-ticket", "phone-confirm"]] },
+    browse: { cap: "Browse", title: "Find a market fast", text: "Trending events, categories, live search and a watchlist.", w: 840, cols: [
+      [0, 1.5, "card-ucl", "featured", "card-nba"],
+      [0, 1, "card-eth", "search", "watchlist", "card-gta"]] },
+    trade: { cap: "Trade", title: "Chart, book and ticket together", text: "Market and limit orders with a confirmation step, plus TWAP and take-profit rules.", w: 840, cols: [
+      [0, 1.35, "card-btc", "chart-multi", "chart", "card-eth"],
+      [0, 0.85, "book", "ticket-twap"],
+      [0, 0.85, "card-gta", "ticket", "card-nba"]] },
+    manage: { cap: "Manage", title: "Keep track of every position", text: "Positions, orders, CSV export, price alerts and automation rules.", w: 860, cols: [
+      [0, 2, "orders", "positions", "alerts"],
+      [0, 0.9, "pnl", "phone-automation", "watchlist"]] },
+  };
+  const name = new URLSearchParams(location.search).get("image") ?? "hero";
+  const L = LAYOUTS[name];
+  const el = (tag, props, parent) => parent.appendChild(Object.assign(document.createElement(tag), props));
+  const copy = document.getElementById("copy"), grid = document.getElementById("grid");
+  if (name !== "hero") copy.classList.add("small");
+  el("img", { src: "../mark.svg", alt: "" }, copy);
+  el("div", { className: "cap", textContent: L.cap }, copy);
+  el("h1", { textContent: L.title }, copy);
+  el("p", { textContent: L.text }, copy);
+  grid.style.setProperty("--w", L.w + "px");
+  for (const [dy, flex, ...tiles] of L.cols) {
+    const col = el("div", { className: "col" }, grid);
+    col.style.setProperty("--dy", dy + "px"); col.style.setProperty("--f", flex);
+    for (const t of tiles) el("img", { className: t.startsWith("phone-") ? "tile phone" : "tile", src: `tiles/${t}.png`, alt: "" }, col);
+  }
+</script>
+</body>
+</html>

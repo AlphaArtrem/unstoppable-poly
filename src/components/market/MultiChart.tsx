@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { formatCents, formatTick } from "@/lib/chart";
 import { multiDomain, multiPath, multiTicks, type Series } from "@/lib/multi-chart";
 import { HISTORY_RANGES, type HistoryDTO, type HistoryRange } from "@/lib/live-types";
-import type { MarketDTO } from "@/lib/market";
+import { chartMarkets, type MarketDTO } from "@/lib/market";
 import styles from "./chart.module.css";
 import multi from "./multichart.module.css";
 
@@ -18,14 +18,7 @@ type Loaded = { key: string; series: Series[] };
 
 /** One line per market (Yes price) for the event's top markets, on a shared axis. */
 export function MultiChart({ markets, modeToggle }: { markets: MarketDTO[]; modeToggle?: ReactNode }) {
-  const top = useMemo(
-    () =>
-      markets
-        .filter((m) => m.listed && m.outcomes[0])
-        .sort((a, b) => Number(b.outcomes[0]!.price ?? 0) - Number(a.outcomes[0]!.price ?? 0))
-        .slice(0, MAX_SERIES),
-    [markets],
-  );
+  const top = useMemo(() => chartMarkets(markets, MAX_SERIES), [markets]);
   const [range, setRange] = useState<HistoryRange>("1d");
   const [loaded, setLoaded] = useState<Loaded | null>(null);
   const [width, setWidth] = useState(320);

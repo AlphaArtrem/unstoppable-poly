@@ -9,3 +9,12 @@
 .menu a:hover { background: var(--surface-3); text-decoration: none; }
 .menu a[aria-current="page"] { background: var(--surface-2); color: var(--c-mint-text); }
 .menuTitle { color: var(--muted); font-weight: 400; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 200px; }
+.tabText { max-width: 240px; overflow: hidden; text-overflow: ellipsis; }
+@media (max-width: 900px) {
+  .bar { flex: 1 1 100%; flex-wrap: nowrap; overflow-x: auto; margin: 0 -12px; padding: 0 12px; scrollbar-width: none; }
+  .tab { flex: none; min-height: 44px; }
+  /* A bottom sheet: anchored to a button in a scrolling row it would leave the screen. The huge shadow is the backdrop. */
+  .menu { position: fixed; z-index: 60; top: auto; left: 0; right: 0; bottom: 0; max-height: 70dvh; padding: 10px 10px calc(10px + env(safe-area-inset-bottom)); border-radius: 18px 18px 0 0; box-shadow: 0 0 0 100vmax var(--backdrop); }
+  .menu a { align-items: center; min-height: 48px; }
+  .menuTitle { max-width: none; white-space: normal; text-align: right; }
+}

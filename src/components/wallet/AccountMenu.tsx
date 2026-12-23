@@ -27,7 +27,7 @@ const SOURCE_LABEL: Record<string, string> = {
  * POL balance and Disconnect in wallet mode. The dialogs live outside the menu so closing the menu does
  * not unmount them.
  */
-export function AccountMenu({ fallbackAddress }: { fallbackAddress?: string | null }) {
+export function AccountMenu({ fallbackAddress, cash = null }: { fallbackAddress?: string | null; cash?: string | null }) {
   const w = useWallet();
   const [open, setOpen] = useState(false);
   const [copied, setCopied] = useState<"ok" | "failed" | null>(null);
@@ -84,7 +84,9 @@ export function AccountMenu({ fallbackAddress }: { fallbackAddress?: string | nu
         onClick={() => setOpen((v) => !v)}
       >
         {walletMode ? <WalletBadge name={name} icon={provider?.info.icon} size={20} /> : <span className={styles.dot} aria-hidden="true" />}
-        <span className="num">{shortAddr(wallet)}</span>
+        <span className={`num ${cash ? styles.btnAddr : ""}`}>{shortAddr(wallet)}</span>
+        {/* Touch layout: the button carries the balance instead of the address. */}
+        {cash ? <span className={`num ${styles.btnCash}`}>{cash}</span> : null}
         {walletMode && info?.walletType === "EOA" ? <span className={styles.typeChip}>EOA</span> : null}
         <svg className={styles.chev} width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" aria-hidden="true">
           <path d="M6 9l6 6 6-6" />

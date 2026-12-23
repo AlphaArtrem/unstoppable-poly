@@ -10,3 +10,6 @@
 .compact { padding: 6px 10px; gap: 8px; margin: 2px 0 8px; }
 .compact .abbr { font-size: 13px; }
 .compact .score { font-size: 15px; }
+@media (max-width: 400px) {
+  .team img, .game:not(.compact) .team > :global(.muted) { display: none; }
+}

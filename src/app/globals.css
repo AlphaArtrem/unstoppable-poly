@@ -100,7 +100,8 @@ button, input, select, textarea { font: inherit; }
 }
 
 .main { padding: 16px 20px; width: 100%; max-width: none; }
-@media (max-width: 640px) { .main { padding: 12px; } }
+/* Room for the fixed bottom bar (tabs or trade buttons), including the home indicator. */
+@media (max-width: 900px) { .main { padding: 12px 12px calc(88px + env(safe-area-inset-bottom)); } }
 
 /* ---- Utilities ---- */
 .num { font-family: var(--font-num); font-variant-numeric: tabular-nums; }
@@ -220,4 +221,38 @@ button.chip:hover, a.chip:hover { border-color: var(--yes); color: var(--text); 
   display: inline-grid; place-items: center; min-width: 24px; height: 24px; padding: 0 6px;
   font: 600 12px var(--font-num); color: var(--text);
   background: var(--surface-3); border: 1px solid #36414c; border-bottom-width: 2px; border-radius: 6px;
+}
+
+/* ---- Touch layout (max-width 900px; keep in sync with usePhone.ts) ---- */
+@media (max-width: 900px) {
+  body { font-size: 14px; }
+
+  /* Finger-sized controls. !important because each CSS module sets its own dense desktop height. */
+  button:not([role="switch"]), .btn, a.chip { min-height: 44px !important; }
+  /* iOS zooms the page when a focused field is under 16px. */
+  input:not([type="checkbox"]):not([type="radio"]), select, textarea { font-size: 16px !important; }
+  .input { min-height: 48px; }
+  .lbl { font-size: 12px; }
+
+  /* Every modal is a bottom sheet; the browser keeps it centred otherwise. */
+  dialog[open] {
+    width: 100%; max-width: 560px; max-height: 92dvh; margin: auto auto 0; overflow-y: auto; overscroll-behavior: contain;
+    border-bottom: 0; border-radius: 18px 18px 0 0;
+  }
+
+  /* Tables marked .cards-sm: one card per row, each value labelled from its td's data-label. */
+  table.cards-sm, table.cards-sm tbody { display: block; width: 100%; min-width: 0; }
+  table.cards-sm thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  table.cards-sm tr { display: grid; grid-template-columns: repeat(auto-fit, minmax(92px, 1fr)); gap: 10px 12px; padding: 14px; border-bottom: 1px solid var(--border); }
+  table.cards-sm tbody tr:last-child { border-bottom: 0; }
+  table.cards-sm td { display: block; min-width: 0; max-width: none; padding: 0; border: 0; text-align: left !important; white-space: normal; overflow-wrap: anywhere; }
+  table.cards-sm td:empty { display: none; }
+  table.cards-sm td[data-label]::before { content: attr(data-label); display: block; font: 500 12px var(--font-ui); color: var(--muted); }
+  table.cards-sm td[data-cell] { grid-column: 1 / -1; }
+  table.cards-sm td[data-cell="title"] { order: -1; font-size: 15px; font-weight: 600; }
+  /* The link fills a finger-sized box without moving the text around it. */
+  table.cards-sm td[data-cell="title"] a { display: inline-block; padding: 12px 0; margin: -12px 0; }
+  table.cards-sm td[data-cell="actions"] { order: 1; }
+  table.cards-sm td[data-cell="actions"] > span { display: flex; flex-wrap: wrap; gap: 8px; }
+  table.cards-sm td[data-cell="actions"] :is(button, a.chip) { flex: 1 1 0; width: 100%; justify-content: center; font: 500 14px var(--font-ui); border-radius: 10px; }
 }

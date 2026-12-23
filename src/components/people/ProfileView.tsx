@@ -49,18 +49,18 @@ export function ProfilePage({ wallet }: { wallet: string }) {
         <h2 className={styles.sect}>Top positions</h2>
         {positions.length === 0 ? <p className={styles.empty}>No open positions with a value above $0.</p> : (
           <div className={styles.scroll}>
-            <table className="table-dense">
+            <table className="table-dense cards-sm">
               <thead><tr><th scope="col">Market</th><th scope="col">Outcome</th><th scope="col" className="num">Shares</th><th scope="col" className="num">Avg</th><th scope="col" className="num">Now</th><th scope="col" className="num">Value</th><th scope="col" className="num">P&amp;L</th></tr></thead>
               <tbody>
                 {positions.map((x, i) => (
                   <tr key={`${x.title}-${x.outcome}-${i}`}>
-                    <td><EventLink slug={x.eventSlug} title={x.title} /></td>
-                    <td>{x.outcome}</td>
-                    <td className="num">{shares(x.size)}</td>
-                    <td className="num">{cents(x.avgPrice)}</td>
-                    <td className="num">{cents(x.price)}</td>
-                    <td className="num">{usd(x.value)}</td>
-                    <td className={`num ${toneClass(x.pnl)}`}>{signedUsd(x.pnl)}</td>
+                    <td data-cell="title"><EventLink slug={x.eventSlug} title={x.title} /></td>
+                    <td data-label="Outcome">{x.outcome}</td>
+                    <td className="num" data-label="Shares">{shares(x.size)}</td>
+                    <td className="num" data-label="Avg">{cents(x.avgPrice)}</td>
+                    <td className="num" data-label="Now">{cents(x.price)}</td>
+                    <td className="num" data-label="Value">{usd(x.value)}</td>
+                    <td className={`num ${toneClass(x.pnl)}`} data-label="P&amp;L">{signedUsd(x.pnl)}</td>
                   </tr>
                 ))}
               </tbody>
@@ -73,17 +73,17 @@ export function ProfilePage({ wallet }: { wallet: string }) {
         <h2 className={styles.sect}>Recent activity</h2>
         {p.activity.length === 0 ? <p className={styles.empty}>No recent activity.</p> : (
           <div className={styles.scroll}>
-            <table className="table-dense">
+            <table className="table-dense cards-sm">
               <thead><tr><th scope="col">When</th><th scope="col">Type</th><th scope="col">Market</th><th scope="col">Outcome</th><th scope="col" className="num">Price</th><th scope="col" className="num">Amount</th></tr></thead>
               <tbody>
                 {p.activity.map((a, i) => (
                   <tr key={`${a.time}-${i}`}>
-                    <td className="muted">{ago(new Date(a.time).toISOString(), now)}</td>
-                    <td>{a.side ? `${a.type} · ${a.side}` : a.type}</td>
-                    <td><EventLink slug={a.eventSlug} title={a.title} /></td>
-                    <td>{a.outcome ?? "-"}</td>
-                    <td className="num">{a.price ? cents(a.price) : "-"}</td>
-                    <td className="num">{usd(a.amount)}</td>
+                    <td className="muted" data-label="When">{ago(new Date(a.time).toISOString(), now)}</td>
+                    <td data-label="Type">{a.side ? `${a.type} · ${a.side}` : a.type}</td>
+                    <td data-cell="title"><EventLink slug={a.eventSlug} title={a.title} /></td>
+                    <td data-label="Outcome">{a.outcome ?? "-"}</td>
+                    <td className="num" data-label="Price">{a.price ? cents(a.price) : "-"}</td>
+                    <td className="num" data-label="Amount">{usd(a.amount)}</td>
                   </tr>
                 ))}
               </tbody>

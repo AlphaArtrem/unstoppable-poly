@@ -2,11 +2,15 @@
 
 ## Unreleased
 
+- New: touch layout for phones and upright tablets (900 px and narrower): bottom navigation bar, Buy Yes / Buy No always in reach on a market page, the ticket and outcome list as bottom sheets, tables as cards, full-width dialogs and larger touch targets. See the "On a phone" page.
+- Change: an event opens on its highest-priced outcome that still takes orders, instead of one that already resolved; "All outcomes" charts open outcomes first for the same reason.
+- Fix: single-market events no longer show a blank outcome name.
+- Fix: the confirmation shows the payout in whole cents, rounded down.
 - Change: the event page chart no longer repeats the Yes/No switch (use the one on the trade ticket, now shown without a wallet too), and "Selected outcome / All outcomes" sits inside the chart card.
 - Fix: a market already open in one tab or device now shows its order book and spread in a second one opened later (it stayed on "-").
 - Fix: the build no longer warns that the automation store traces the whole project.
 - Docs: event page screenshots updated.
-- Docs: the README opens with the "Prediction markets. From anywhere." slide.
+- Docs: the README shows the phone layout and opens with a new collage of real screens, also used for link previews; three feature collages replace its seven screenshots. Regenerate them from `brand/promo/`.
 - Docs: roadmap lists two planned features, AI analysis and a live news and data aggregator.
 - Docs: Deposit, Withdraw and Enable trading guides gain step-by-step instructions and screenshots.
 - Docs: removed the site-wide footer; the disclaimer stays on its own page and in the README.

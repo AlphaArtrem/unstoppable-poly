@@ -44,7 +44,8 @@ await writeFile(at("src/app/apple-icon.png"), await png("brand/mark-square.svg",
 
 const hero = await sharp(await readFile(at("brand/hero.svg")), { density: 144 }).resize(1280, 640).png().toBuffer();
 await writeFile(at("brand/hero.png"), hero);
-await writeFile(at("src/app/opengraph-image.png"), hero);
+// Link previews use the promo collage (brand/promo/), not the plain banner.
+for (const card of ["src/app/opengraph-image.png", "website/static/img/social-card.png"]) await copyFile(at(".github/assets/hero-dark.png"), at(card));
 await writeFile(at("brand/mark-512.png"), await png("brand/mark.svg", 512));
 
-console.log("brand assets written: favicon.ico, icon.svg, apple-icon.png, opengraph-image.png, brand/hero.png, brand/mark-512.png");
+console.log("brand assets written: favicon.ico, icon.svg, apple-icon.png, opengraph-image.png, docs social-card.png, brand/hero.png, brand/mark-512.png");

@@ -80,7 +80,7 @@ export function AlertsList() {
             </p>
           ) : (
             <div className={styles.scroll}>
-              <table className={`table-dense ${styles.table}`}>
+              <table className={`table-dense cards-sm ${styles.table}`}>
                 <thead>
                   <tr>
                     <th>Market</th>
@@ -97,18 +97,18 @@ export function AlertsList() {
                     const now = prices[a.assetId];
                     return (
                       <tr key={a.id}>
-                        <td>
+                        <td data-cell="title">
                           <Link href={`/market/${encodeURIComponent(a.eventSlug)}`} className={styles.market} title={a.label}>{a.label}</Link>
                         </td>
-                        <td>{a.direction === "above" ? "Above" : "Below"}</td>
-                        <td className="num">{toCents(a.threshold)}¢</td>
-                        <td className="num muted">{now ? `${toCents(now)}¢` : "—"}</td>
-                        <td>
+                        <td data-label="When">{a.direction === "above" ? "Above" : "Below"}</td>
+                        <td className="num" data-label="Price">{toCents(a.threshold)}¢</td>
+                        <td className="num muted" data-label="Now">{now ? `${toCents(now)}¢` : "—"}</td>
+                        <td data-label="Status">
                           <span className={`${styles.tag} ${armed ? styles.armed : styles.fired}`}>
                             {armed ? "Armed" : firedText(a.firedAt)}
                           </span>
                         </td>
-                        <td className="num">
+                        <td className="num" data-cell="actions">
                           <span className={styles.actions}>
                             {!armed && (
                               <button type="button" className="chip" onClick={() => rearm(a.id)}>Re-arm</button>

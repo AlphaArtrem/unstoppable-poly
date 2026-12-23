@@ -1,6 +1,6 @@
 # Unstoppable Poly
 
-![Unstoppable Poly: Prediction markets. From anywhere.](brand/readme-hero.png)
+<img src=".github/assets/hero-dark.png" alt="Unstoppable Poly: a self-hosted Polymarket terminal, shown as a collage of market cards, price charts, an order book, a trade ticket and the phone layout">
 
 [![CI](https://github.com/AlphaArtrem/unstoppable-poly/actions/workflows/ci.yml/badge.svg)](https://github.com/AlphaArtrem/unstoppable-poly/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
@@ -39,33 +39,35 @@ geo-access "Which case are you in?" page) and the repository README first. Then:
 
 ## Features
 
-**Browse.** Trending, new and ending-soon events, categories and a watchlist.
+### Browse and search
 
-![Browse: trending events with a featured chart](website/static/img/screenshots/home.png)
+Trending, new and ending-soon events, categories and a watchlist. Type any words for a live dropdown of
+matching events and press Enter for full results; a Polymarket URL, slug or id jumps straight to it.
+A public leaderboard and trader profiles are one tap away.
 
-**Search.** Type any words for a live dropdown of matching events; press Enter for full results. A Polymarket URL, slug or id still jumps straight to it.
+![Browse: market cards, a featured price chart, live search results and the watchlist](.github/assets/browse.png)
 
-![Header search showing matching events as you type](website/static/img/screenshots/search.png)
+### Trade
 
-**Trade.** Price charts, live order book, limit, market and advanced orders.
+Price charts, a live order book, and market, limit and advanced orders. You review and confirm each
+order you place yourself.
 
-![Event page with price chart, live order book and trade ticket](website/static/img/screenshots/event.png)
+![Trade: price charts, order book, the market ticket and the TWAP form](.github/assets/trade.png)
 
-**Portfolio.** Positions, orders, history, CSV export, redeem, cancel-all.
+### Manage
 
-![Portfolio with positions and balances](website/static/img/screenshots/portfolio.png)
+Positions, orders, history, CSV export, redeem and cancel-all. Price alerts are stored only in your
+browser. Take-profit, stop-loss and TWAP rules run unattended, and stay off unless you enable them.
 
-**Leaderboard.** Public trader rankings and profile pages.
+![Manage: open orders, positions, price alerts and automation rules](.github/assets/manage.png)
 
-![Leaderboard of public traders](website/static/img/screenshots/leaderboard.png)
+### On your phone
 
-**Alerts.** Price alerts stored only in your browser.
+Every feature works in a touch layout on phones and upright tablets: a bottom navigation bar, Buy Yes and
+Buy No always in reach, and tables shown as cards. See
+[On a phone](https://alphaartrem.github.io/unstoppable-poly/using/on-a-phone).
 
-![Price alerts](website/static/img/screenshots/alerts.png)
-
-**Automation.** Take-profit, stop-loss and TWAP rules, off unless you enable it.
-
-![Automation page: rules page with armed take-profit/stop-loss and TWAP rules](website/static/img/screenshots/automation.png)
+![On your phone: the markets list, a market page with its price chart, and the trade ticket](.github/assets/mobile.png)
 
 Keyboard shortcuts (`?`) never place or confirm an order.
 

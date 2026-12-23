@@ -48,3 +48,8 @@ button.danger:hover { color: #ffc2b3; border-color: #ff8f73; }
 .execs li { list-style: none; }
 .hint { margin: 0; font-size: 12px; }
 .strong { color: var(--c-secondary); }
+@media (max-width: 900px) {
+  .bannerText { flex-basis: 220px; }
+  .bar { width: 100%; }
+  .rowError { max-width: none; font-size: 12px; }
+}

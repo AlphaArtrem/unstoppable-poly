@@ -3,3 +3,6 @@
 .chip:focus-visible { outline: 2px solid #4fd1a5; outline-offset: 2px; }
 .chip:disabled { opacity: 0.5; cursor: default; }
 .state { font-size: 12px; color: #93a0ad; }
+@media (max-width: 900px) {
+  .chip { font-size: 14px; }
+}

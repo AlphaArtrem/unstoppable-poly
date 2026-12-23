@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Suspense } from "react";
 import { CategoryBar } from "@/components/CategoryBar";
 import { AlertsRunner } from "@/components/alerts/AlertsRunner";
@@ -14,6 +14,9 @@ export const metadata: Metadata = {
   description: APP_DESCRIPTION,
   applicationName: APP_NAME,
 };
+
+// `cover` lets the bottom bars pad for the iPhone home indicator; zooming stays allowed.
+export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover", themeColor: "#0e1216" };
 
 // Mode comes from the env at request time; the page is dynamic because of it.
 export const dynamic = "force-dynamic";

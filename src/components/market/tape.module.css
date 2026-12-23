@@ -35,3 +35,7 @@
 .tapeRow { display: grid; grid-template-columns: 1fr 1fr 1fr; padding: 3px 14px; }
 .buy { color: #4fd1a5; }
 .sell { color: #ff8f73; }
+@media (max-width: 900px) {
+  .cols { font-size: 12px; letter-spacing: 0; text-transform: none; }
+  .bookBody, .scrollInner { font-size: 14px; }
+}

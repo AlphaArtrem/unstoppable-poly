@@ -11,3 +11,10 @@
 .note { margin: 0; padding: 10px 14px; color: var(--muted); }
 .all { width: 100%; padding: 11px 14px; background: var(--surface-1); border: 0; border-top: 1px solid var(--border); color: var(--c-mint-text); font: inherit; font-weight: 600; text-align: left; cursor: pointer; }
 .all:hover { background: var(--surface-2); }
+@media (max-width: 900px) {
+  .panel { top: 100%; left: 8px; right: 8px; }
+  .panel ul { max-height: 50dvh; }
+  .row { min-height: 52px; }
+  .title { white-space: normal; }
+  .meta, .price i { font-size: 12px; }
+}

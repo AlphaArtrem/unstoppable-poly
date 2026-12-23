@@ -14,3 +14,8 @@
 .dot { fill: #4fd1a5; }
 .note { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: #93a0ad; }
 .tooltip { position: absolute; top: 0; transform: translateX(-50%); padding: 2px 6px; background: #1e252d; border: 1px solid #2a323b; border-radius: 6px; font-size: 11px; font-family: var(--font-num, "JetBrains Mono", ui-monospace, monospace); white-space: nowrap; pointer-events: none; }
+@media (max-width: 900px) {
+  .chart { padding: 10px 10px 8px; }
+  .ranges { width: 100%; }
+  .ranges button { flex: 1; min-width: 0; font-size: 14px; }
+}

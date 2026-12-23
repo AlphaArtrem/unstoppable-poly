@@ -21,3 +21,7 @@
 .ok a { color: #8fe3c4; }
 .cta { font: inherit; font-weight: 700; font-size: 15px; min-height: 48px; border-radius: 9px; border: 0; cursor: pointer; color: #0b0e11; background: #e8c27a; width: 100%; }
 .cta:disabled { opacity: 0.5; cursor: default; }
+@media (max-width: 900px) {
+  .control { min-height: 52px; }
+  .note, .hint, .preview, .error, .ok { font-size: 13px; }
+}

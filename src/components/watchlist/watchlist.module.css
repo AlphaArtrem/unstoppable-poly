@@ -21,3 +21,9 @@
 .down { color: #FF8F73; }
 .remove { min-width: 32px; padding: 0; justify-content: center; }
 .hint { margin: 10px 0 0; font-size: 12px; }
+@media (max-width: 900px) {
+  .link { align-content: center; min-height: 56px; }
+  .sub, .delta { font-size: 12px; }
+  .remove { min-width: 44px; }
+  .list + .hint { display: none; } /* Only useful while the list is empty. */
+}

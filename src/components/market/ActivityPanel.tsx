@@ -7,6 +7,7 @@ import { useAlerts, deleteAlert, rearm } from "../alerts/useAlerts";
 import { describeRule } from "../automation/describe";
 import { RedeemButton } from "../dashboard/RedeemButton";
 import { tradeColumns } from "../dashboard/columns";
+import { cardCell } from "../dashboard/DataPanel";
 import type { OrderDto, Page, PositionDto, TradeDto } from "../dashboard/types";
 import { useApi } from "../dashboard/useApi";
 import { isArmed, toCents } from "@/lib/alerts";
@@ -57,17 +58,17 @@ function AlertsBody({ assetIds }: { assetIds: Set<string> }) {
   if (alerts.length === 0) return <div className={styles.state}>No alerts on this event. Use Alert in the market header.</div>;
   return (
     <div className={styles.scroll}>
-      <table className={styles.table}>
+      <table className={`cards-sm ${styles.table}`}>
         <thead>
           <tr><th>Market</th><th>Condition</th><th>Status</th><th className={styles.num}>Actions</th></tr>
         </thead>
         <tbody>
           {alerts.map((a) => (
             <tr key={a.id}>
-              <td>{a.label}</td>
-              <td>{a.direction === "above" ? "Above" : "Below"} {toCents(a.threshold)}¢</td>
-              <td>{isArmed(a) ? "Armed" : "Fired"}</td>
-              <td className={styles.num}>
+              <td data-cell="title">{a.label}</td>
+              <td data-label="Condition">{a.direction === "above" ? "Above" : "Below"} {toCents(a.threshold)}¢</td>
+              <td data-label="Status">{isArmed(a) ? "Armed" : "Fired"}</td>
+              <td className={styles.num} data-cell="actions">
                 <span className={styles.rowActions}>
                   {isArmed(a) ? null : <button type="button" className={styles.chip} onClick={() => rearm(a.id)}>Re-arm</button>}
                   <button type="button" className={styles.chip} onClick={() => deleteAlert(a.id)}>Delete</button>
@@ -92,7 +93,7 @@ function PositionsBody({ rows, error, onClose }: { rows: PositionDto[] | null; e
   if (rows.length === 0) return <div className={styles.state}>No open positions on this event.</div>;
   return (
     <div className={styles.scroll}>
-      <table className={styles.table}>
+      <table className={`cards-sm ${styles.table}`}>
         <thead>
           <tr>
             <th>Market</th><th>Side</th>
@@ -103,18 +104,18 @@ function PositionsBody({ rows, error, onClose }: { rows: PositionDto[] | null; e
         <tbody>
           {rows.map((p) => (
             <tr key={p.assetId}>
-              <td>
+              <td data-cell="title">
                 {p.title ?? "-"}
               </td>
-              <td>{sideTag(p.outcome)}</td>
-              <td className={styles.num}>{formatShares(p.size)}</td>
-              <td className={styles.num}>{formatCents(p.avgPrice)}</td>
-              <td className={styles.num}>{formatCents(p.currentPrice)}</td>
-              <td className={styles.num}>{formatUsd(p.currentValue)}</td>
-              <td className={`${styles.num} ${styles[pnlTone(p.pnl)]}`}>
+              <td data-label="Side">{sideTag(p.outcome)}</td>
+              <td className={styles.num} data-label="Shares">{formatShares(p.size)}</td>
+              <td className={styles.num} data-label="Avg">{formatCents(p.avgPrice)}</td>
+              <td className={styles.num} data-label="Mark">{formatCents(p.currentPrice)}</td>
+              <td className={styles.num} data-label="Value">{formatUsd(p.currentValue)}</td>
+              <td className={`${styles.num} ${styles[pnlTone(p.pnl)]}`} data-label="PnL">
                 {formatSignedUsd(p.pnl)} ({formatPercent(p.percentPnl)})
               </td>
-              <td className={styles.num}>
+              <td className={styles.num} data-cell="actions">
                 <span className={styles.rowActions}>
                   {p.redeemable ? (
                     <RedeemButton position={p} />
@@ -137,14 +138,14 @@ function TradesBody({ rows, error }: { rows: TradeDto[] | null; error: string | 
   if (rows.length === 0) return <div className={styles.state}>Your fills on this event appear here.</div>;
   return (
     <div className={styles.scroll}>
-      <table className={styles.table}>
+      <table className={`cards-sm ${styles.table}`}>
         <thead>
           <tr>{tradeColumns.map((c, i) => <th key={i} className={c.numeric ? styles.num : undefined}>{c.header}</th>)}</tr>
         </thead>
         <tbody>
           {rows.map((t) => (
             <tr key={t.id}>
-              {tradeColumns.map((c, i) => <td key={i} className={c.numeric ? styles.num : undefined}>{c.render(t)}</td>)}
+              {tradeColumns.map((c, i) => <td key={i} className={c.numeric ? styles.num : undefined} {...cardCell(c)}>{c.render(t)}</td>)}
             </tr>
           ))}
         </tbody>
@@ -193,15 +194,15 @@ function AccountTabs({ markets, mode, onClose }: Omit<Props, "configured">) {
       <div className={styles.state}>No rules. Use Pro in the ticket to add take-profit, stop-loss or TWAP.</div>
     ) : (
       <div className={styles.scroll}>
-        <table className={styles.table}>
+        <table className={`cards-sm ${styles.table}`}>
           <thead><tr><th>Rule</th><th>Market</th><th>Status</th><th className={styles.num}>Actions</th></tr></thead>
           <tbody>
             {rules.rules.map((r) => (
               <tr key={r.id}>
-                <td>{describeRule(r.spec)}</td>
-                <td>{r.spec.label}</td>
-                <td>{r.error ? `${r.status} · ${r.error}` : r.status}{rules.paused && r.status === "armed" ? " (paused)" : ""}</td>
-                <td className={styles.num}><Link className={styles.link} href="/automation">Manage</Link></td>
+                <td data-cell="full">{describeRule(r.spec)}</td>
+                <td data-cell="title">{r.spec.label}</td>
+                <td data-label="Status">{r.error ? `${r.status} · ${r.error}` : r.status}{rules.paused && r.status === "armed" ? " (paused)" : ""}</td>
+                <td className={styles.num} data-label="Actions"><Link className={styles.link} href="/automation">Manage</Link></td>
               </tr>
             ))}
           </tbody>
