@@ -1,9 +1,10 @@
+import { RequestRejectedError } from "@polymarket/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const subscribeMock = vi.fn();
 vi.mock("@/server/polymarket", () => ({ getPublicClient: () => ({ subscribe: subscribeMock }) }));
 
-const { openMarketStream, encodeSse, BOOK_THROTTLE_MS, PING_MS } = await import("@/server/stream");
+const { openMarketStream, encodeSse, BOOK_THROTTLE_MS, PING_MS, SNAPSHOT_WAIT_MS } = await import("@/server/stream");
 const { GET } = await import("@/app/api/stream/route");
 
 type Ev = { topic: string; type: string; payload: Record<string, unknown> };
@@ -48,10 +49,10 @@ const book = (bids: [string, string][], asks: [string, string][]): Ev => ({
     tickSize: "0.01",
   },
 });
-const change = (price: string, size: string, side = "BUY"): Ev => ({
+const change = (price: string, size: string, side = "BUY", timestamp?: number): Ev => ({
   topic: "market",
   type: "price_change",
-  payload: { priceChanges: [{ assetId: "1", price, size, side }] },
+  payload: { priceChanges: [{ assetId: "1", price, size, side }], timestamp },
 });
 
 async function readAll(stream: ReadableStream<Uint8Array>) {
@@ -105,6 +106,8 @@ describe("stream", () => {
     const sub = fakeSub();
     const ac = new AbortController();
     const r = await readAll(openMarketStream("1", ac.signal, async () => sub as never));
+    sub.push(book([["0.4", "1"]], [["0.6", "1"]]));
+    expect(await r.next()).toContain("event: book");
     await vi.advanceTimersByTimeAsync(PING_MS);
     expect(await r.next()).toBe("event: ping\ndata: {}\n\n");
     ac.abort();
@@ -159,6 +162,98 @@ describe("stream", () => {
     );
     expect(await r.next()).toContain("event: error");
     expect(await r.next()).toBeNull();
+  });
+
+  describe("a later viewer that gets no live snapshot", () => {
+    const fetched = { bids: [{ price: "0.4", size: "1" }], asks: [{ price: "0.6", size: "1" }], tickSize: "0.01", timestamp: 100 };
+
+    async function open(fetchBook: () => Promise<typeof fetched>) {
+      const sub = fakeSub();
+      const ac = new AbortController();
+      const fetchMock = vi.fn(fetchBook);
+      const r = await readAll(openMarketStream("1", ac.signal, async () => sub as never, fetchMock));
+      await tick();
+      return { sub, ac, fetchMock, r };
+    }
+
+    it("gets the fetched book, with newer missed changes applied and older ones skipped", async () => {
+      const { sub, ac, fetchMock, r } = await open(async () => fetched);
+      sub.push(change("0.4", "9", "BUY", 99)); // already in the fetched book
+      sub.push(change("0.41", "2", "BUY", 101));
+      await vi.advanceTimersByTimeAsync(SNAPSHOT_WAIT_MS);
+      expect(fetchMock).toHaveBeenCalledWith("1");
+      expect(await r.next()).toContain('"spread":"0.2"');
+      await vi.advanceTimersByTimeAsync(BOOK_THROTTLE_MS);
+      expect(await r.next()).toContain('"bids":[{"price":"0.4","size":"1"},{"price":"0.41","size":"2"}]');
+
+      sub.push(change("0.42", "3", "BUY", 102)); // live updates continue from there
+      await vi.advanceTimersByTimeAsync(BOOK_THROTTLE_MS);
+      expect(await r.next()).toContain('"price":"0.42","size":"3"');
+      ac.abort();
+    });
+
+    it("does not fetch when the live snapshot arrives in time", async () => {
+      const { sub, ac, fetchMock, r } = await open(async () => fetched);
+      sub.push(book([["0.5", "1"]], [["0.6", "1"]]));
+      expect(await r.next()).toContain('"spread":"0.1"');
+      await vi.advanceTimersByTimeAsync(SNAPSHOT_WAIT_MS * 2);
+      expect(fetchMock).not.toHaveBeenCalled();
+      ac.abort();
+    });
+
+    it("keeps a live snapshot that arrives while the fetch is in flight", async () => {
+      let resolve!: (b: typeof fetched) => void;
+      const { sub, ac, r } = await open(() => new Promise((res) => (resolve = res)));
+      await vi.advanceTimersByTimeAsync(SNAPSHOT_WAIT_MS);
+      sub.push(book([["0.5", "1"]], [["0.6", "1"]]));
+      expect(await r.next()).toContain('"spread":"0.1"');
+      resolve(fetched);
+      await vi.advanceTimersByTimeAsync(BOOK_THROTTLE_MS);
+      // The next message is the ping: the fetched book was never sent.
+      await vi.advanceTimersByTimeAsync(PING_MS);
+      expect(await r.next()).toContain("event: ping");
+      ac.abort();
+    });
+
+    it("abort before or during the fetch leaves no timer and ends the stream", async () => {
+      const early = await open(async () => fetched);
+      early.ac.abort();
+      await vi.advanceTimersByTimeAsync(SNAPSHOT_WAIT_MS);
+      expect(early.fetchMock).not.toHaveBeenCalled();
+      expect(vi.getTimerCount()).toBe(0);
+
+      let resolve!: (b: typeof fetched) => void;
+      const { ac, sub, r } = await open(() => new Promise((res) => (resolve = res)));
+      await vi.advanceTimersByTimeAsync(SNAPSHOT_WAIT_MS);
+      ac.abort();
+      resolve(fetched);
+      await tick();
+      expect(sub.close).toHaveBeenCalledTimes(1);
+      expect(vi.getTimerCount()).toBe(0);
+      expect(await r.next()).toBeNull();
+    });
+
+    it("a failed fetch sends event: error and closes, so the client falls back to polling", async () => {
+      vi.spyOn(console, "error").mockImplementation(() => undefined);
+      const { sub, r } = await open(async () => {
+        throw new Error("book down");
+      });
+      await vi.advanceTimersByTimeAsync(SNAPSHOT_WAIT_MS);
+      expect(await r.next()).toContain("event: error");
+      expect(await r.next()).toBeNull();
+      expect(sub.close).toHaveBeenCalledTimes(1);
+      expect(vi.getTimerCount()).toBe(0);
+    });
+
+    it("a market with no order book (404) keeps the stream open without an error", async () => {
+      const { sub, ac, r } = await open(async () => {
+        throw new RequestRejectedError("No orderbook exists", { status: 404 } as never);
+      });
+      await vi.advanceTimersByTimeAsync(PING_MS);
+      expect(await r.next()).toContain("event: ping");
+      expect(sub.close).not.toHaveBeenCalled();
+      ac.abort();
+    });
   });
 
   it("route rejects a bad assetId with 400 and never subscribes", async () => {

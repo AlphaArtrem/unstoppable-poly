@@ -3,6 +3,7 @@
 ## Unreleased
 
 - Change: the event page chart no longer repeats the Yes/No switch (use the one on the trade ticket, now shown without a wallet too), and "Selected outcome / All outcomes" sits inside the chart card.
+- Fix: a market already open in one tab or device now shows its order book and spread in a second one opened later (it stayed on "-").
 - Fix: the build no longer warns that the automation store traces the whole project.
 - Docs: event page screenshots updated.
 - Docs: the README opens with the "Prediction markets. From anywhere." slide.
