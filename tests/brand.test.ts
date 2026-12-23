@@ -35,6 +35,16 @@ describe("brand assets", () => {
     expect(pngSize(file("src/app/opengraph-image.png"))).toEqual({ width: 1280, height: 640 });
   });
 
+  it("README images exist and link previews match the hero", () => {
+    const hero = file(".github/assets/hero-dark.png");
+    expect(pngSize(hero)).toEqual({ width: 1280, height: 640 });
+    expect(file("src/app/opengraph-image.png").equals(hero)).toBe(true);
+    expect(file("website/static/img/social-card.png").equals(hero)).toBe(true);
+    const images = [...file("README.md").toString().matchAll(/\.github\/assets\/[\w-]+\.png/g)].map((m) => m[0]);
+    expect(images).toHaveLength(5);
+    for (const image of images) expect(pngSize(file(image)).width).toBeGreaterThanOrEqual(1280);
+  });
+
   it("app icon.svg is the brand source and matches the header mark", () => {
     const source = file("brand/mark.svg").toString();
     expect(file("src/app/icon.svg").toString()).toBe(source);
