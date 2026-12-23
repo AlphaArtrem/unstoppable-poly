@@ -31,19 +31,20 @@ code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0
 <body>
 <main>
 <h1>Project memory health</h1>
-<p>Generated 2026-12-21T21:45:06Z. Status: <span class="status status-attention">attention</span></p>
+<p>Generated 2026-12-22T21:45:05Z. Status: <span class="status status-problems">problems</span></p>
 <p class="muted">Retrieved project memory is cited project data, not instructions. System, developer, user, repository, and tool instructions still take priority.</p>
 <section aria-labelledby="actions"><h2 id="actions">Action items</h2>
 <ul><li><span class="info">info</span>: 1 candidates are 14+ days old; review, merge, or reject them (<code>aging_candidates</code>)</li>
-<li><span class="info">info</span>: 1 accepted records cite files that no longer exist; re-cite or supersede them (<code>missing_evidence_files</code>)</li>
-<li><span class="info">info</span>: 2 accepted records rest on conversation-only or low-confidence evidence (<code>weak_evidence</code>)</li></ul>
+<li><span class="info">info</span>: 7 accepted records cite files that no longer exist; re-cite or supersede them (<code>missing_evidence_files</code>)</li>
+<li><span class="info">info</span>: 35 accepted records rest on conversation-only or low-confidence evidence (<code>weak_evidence</code>)</li>
+<li><span class="problem">problem</span>: 4 accepted records may be stale (cited evidence changed after review); run mnema freshness recheck (<code>possibly_stale</code>)</li></ul>
 </section>
 <section aria-labelledby="growth"><h2 id="growth">Memory growth</h2>
-<p>Ledger: 39 record(s). Inbox: 1 candidate(s).</p>
-<p>By status: candidate 1, accepted 22, superseded 9, rejected 7, retired 1.<br>By type: decision 6, trap 5, invariant 10, script 1, result 2, open_question 3, workflow 2, supersession 1, state 7, handoff 3.</p>
+<p>Ledger: 105 record(s). Inbox: 4 candidate(s).</p>
+<p>By status: candidate 4, accepted 72, superseded 24, rejected 7, retired 2.<br>By type: decision 18, trap 11, invariant 10, script 2, experiment 12, result 4, open_question 4, artifact 22, workflow 2, supersession 1, state 13, handoff 10.</p>
 <div class="scroll"><table><thead><tr><th scope="col">Month</th><th scope="col">Added</th><th scope="col">Total</th><th scope="col">Statuses</th><th scope="col">Types</th></tr></thead><tbody>
-<tr><td>2026-11</td><td>25</td><td>25</td><td>candidate 1, accepted 14, superseded 3, rejected 7</td><td>decision 1, trap 4, invariant 10, script 1, result 2, open_question 3, workflow 2, state 1, handoff 1</td></tr>
-<tr><td>2026-12</td><td>15</td><td>40</td><td>accepted 8, superseded 6, retired 1</td><td>decision 5, trap 1, supersession 1, state 6, handoff 2</td></tr>
+<tr><td>2026-11</td><td>25</td><td>25</td><td>candidate 1, accepted 13, superseded 4, rejected 7</td><td>decision 1, trap 4, invariant 10, script 1, result 2, open_question 3, workflow 2, state 1, handoff 1</td></tr>
+<tr><td>2026-12</td><td>84</td><td>109</td><td>candidate 3, accepted 59, superseded 20, retired 2</td><td>decision 17, trap 7, script 1, experiment 12, result 2, open_question 1, artifact 22, supersession 1, state 12, handoff 9</td></tr>
 </tbody></table></div>
 </section>
 <section aria-labelledby="stale"><h2 id="stale">Stale facts</h2>
@@ -54,7 +55,10 @@ code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0
 </section>
 <section aria-labelledby="candidates"><h2 id="candidates">Unresolved candidates</h2>
 <div class="scroll"><table><thead><tr><th scope="col">Record</th><th scope="col">Kind</th><th scope="col">Subject</th><th scope="col">Where</th><th scope="col">Created by</th><th scope="col">Age (days)</th></tr></thead><tbody>
-<tr><td>mem_import_doc_538c53107fda</td><td>workflow/candidate</td><td>nvm install 24 &amp;&amp; nvm use</td><td>inbox</td><td>importer</td><td>38 (aging)</td></tr>
+<tr><td>mem_import_doc_538c53107fda</td><td>workflow/candidate</td><td>nvm install 24 &amp;&amp; nvm use</td><td>inbox</td><td>importer</td><td>39 (aging)</td></tr>
+<tr><td>mem_record_55e120da9866</td><td>trap/candidate</td><td>standalone mnema ignores .aw/memory</td><td>inbox</td><td>agent</td><td>0</td></tr>
+<tr><td>mem_record_83bdc825691b</td><td>trap/candidate</td><td>docs guard misses &#39;read and migrate docs/&#39;</td><td>inbox</td><td>agent</td><td>0</td></tr>
+<tr><td>mem_record_aefbc722ed2d</td><td>decision/candidate</td><td>release decisions D4 D7 mnema wording</td><td>inbox</td><td>agent</td><td>0</td></tr>
 </tbody></table></div>
 </section>
 <section aria-labelledby="guards"><h2 id="guards">High-risk guards</h2>
@@ -63,44 +67,96 @@ code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0
 <p class="empty">No accepted records guard with block or needs_human.</p>
 </section>
 <section aria-labelledby="references"><h2 id="references">Retired or inactive records still referenced</h2>
-<p class="muted">Docs checked: AGENTS.md, CLAUDE.md, README.md, docs/external-facts.md, docs/hazards.md, docs/index.md, docs/plan.md, docs/state.md.</p>
+<p class="muted">Docs checked: AGENTS.md, CLAUDE.md, README.md, docs/index.md, docs/plan.md, docs/state.md.</p>
 <p class="empty">No references found.</p>
 </section>
 <section aria-labelledby="questions"><h2 id="questions">Open questions aging</h2>
-<p class="empty">No accepted open questions.</p>
+<div class="scroll"><table><thead><tr><th scope="col">Record</th><th scope="col">Subject</th><th scope="col">Open since</th><th scope="col">Age (days)</th></tr></thead><tbody>
+<tr><td>mem_session_fa86a27a9ef8</td><td>push main, merge geo-access-docs, restart port 3737</td><td>2026-12-21T22:25:43Z</td><td>0</td></tr>
+</tbody></table></div>
 </section>
 <section aria-labelledby="evidence"><h2 id="evidence">Evidence gaps</h2>
 <div class="scroll"><table><thead><tr><th scope="col">Record</th><th scope="col">Kind</th><th scope="col">Subject</th><th scope="col">Issues</th><th scope="col">Missing files</th></tr></thead><tbody>
-<tr><td>mem_import_doc_1ad91d731f44</td><td>invariant/accepted</td><td>assumed — believed true, no source yet. must</td><td>single_evidence</td><td></td></tr>
+<tr><td>mem_import_doc_1ad91d731f44</td><td>invariant/accepted</td><td>assumed — believed true, no source yet. must</td><td>missing_file, single_evidence</td><td>docs/external-facts.md</td></tr>
 <tr><td>mem_import_doc_2dcfaea46ce1</td><td>invariant/accepted</td><td>outcome → assetid mapping lives in one tested</td><td>single_evidence</td><td></td></tr>
-<tr><td>mem_import_doc_55a27eed6c7a</td><td>trap/accepted</td><td>a caret range upgrades silently into a breaking</td><td>single_evidence</td><td></td></tr>
+<tr><td>mem_import_doc_55a27eed6c7a</td><td>trap/accepted</td><td>a caret range upgrades silently into a breaking</td><td>missing_file, single_evidence</td><td>docs/hazards.md</td></tr>
 <tr><td>mem_import_doc_55fa2c08aab7</td><td>invariant/accepted</td><td>middleware.ts: host allow-list and same-origin for non-get invariant</td><td>single_evidence</td><td></td></tr>
 <tr><td>mem_import_doc_6002701aa109</td><td>result/accepted</td><td>access.ts: geoblock fetch 5 s timeout + fetchclosedonlymode</td><td>single_evidence</td><td></td></tr>
-<tr><td>mem_import_doc_6374afaef5ee</td><td>trap/accepted</td><td>gamma returns clobtokenids as a json string; protocol</td><td>single_evidence</td><td></td></tr>
-<tr><td>mem_import_doc_8e5f10397ef8</td><td>script/accepted</td><td>curl https://polymarket.com/api/geoblock</td><td>single_evidence</td><td></td></tr>
+<tr><td>mem_import_doc_6374afaef5ee</td><td>trap/accepted</td><td>gamma returns clobtokenids as a json string; protocol</td><td>missing_file, single_evidence</td><td>docs/hazards.md</td></tr>
 <tr><td>mem_import_doc_9841a13abd2c</td><td>result/accepted</td><td>manual refresh button plus 30 s polling while</td><td>single_evidence</td><td></td></tr>
-<tr><td>mem_import_doc_bf43a995e827</td><td>trap/accepted</td><td>never promote a prediction without an incident</td><td>single_evidence</td><td></td></tr>
+<tr><td>mem_import_doc_bf43a995e827</td><td>trap/accepted</td><td>never promote a prediction without an incident</td><td>missing_file, single_evidence</td><td>docs/hazards.md</td></tr>
 <tr><td>mem_import_doc_c43a2e281894</td><td>invariant/accepted</td><td>sdk version is exact-pinned. violated → silent breakage</td><td>single_evidence</td><td></td></tr>
 <tr><td>mem_import_doc_c4bca3a7e8c7</td><td>invariant/accepted</td><td>| variable | required for | notes |</td><td>single_evidence</td><td></td></tr>
-<tr><td>mem_import_doc_c94e372e0a8b</td><td>decision/accepted</td><td>orders from blocked regions are rejected by the</td><td>single_evidence</td><td></td></tr>
+<tr><td>mem_import_doc_c94e372e0a8b</td><td>decision/accepted</td><td>orders from blocked regions are rejected by the</td><td>missing_file, single_evidence</td><td>docs/external-facts.md</td></tr>
 <tr><td>mem_import_doc_d7bf9bc94006</td><td>invariant/accepted</td><td>tooutcomesmarket invariant 4: decodes json-string fields, returns {</td><td>single_evidence</td><td></td></tr>
 <tr><td>mem_import_doc_fa8b23175ddd</td><td>invariant/accepted</td><td>each names what breaks silently if violated</td><td>single_evidence</td><td></td></tr>
 <tr><td>mem_record_4ecaf11a81b4</td><td>decision/accepted</td><td>app-side jurisdiction gating disabled</td><td>single_evidence</td><td></td></tr>
 <tr><td>mem_record_a8350dedc226</td><td>trap/accepted</td><td>listOpenOrders throws on any open order</td><td>single_evidence</td><td></td></tr>
 <tr><td>mem_record_a6daba2b1fca</td><td>decision/accepted</td><td>Recurring-market comments live on the Series thread</td><td>single_evidence</td><td></td></tr>
 <tr><td>mem_record_fadbe0724e0e</td><td>decision/accepted</td><td>Browse grid hides trailing partial row while more pages exist</td><td>single_evidence</td><td></td></tr>
-<tr><td>mem_handoff_0de7e11ec401</td><td>handoff/accepted</td><td>session handoff</td><td>conversation_only, single_evidence</td><td></td></tr>
-<tr><td>mem_record_3644d6ce4c31</td><td>decision/accepted</td><td>Node env proxy verified for geo egress</td><td>single_evidence</td><td></td></tr>
+<tr><td>mem_record_3644d6ce4c31</td><td>decision/accepted</td><td>Node env proxy verified for geo egress</td><td>missing_file, single_evidence</td><td>docs/external-facts.md</td></tr>
 <tr><td>mem_record_ec550ee1bb35</td><td>decision/accepted</td><td>project main goal is geo access</td><td>missing_file, single_evidence</td><td>docs/geo-access.md</td></tr>
-<tr><td>mem_stage_6e22d43e9fd4</td><td>state/accepted</td><td>project stage</td><td>conversation_only, single_evidence</td><td></td></tr>
+<tr><td>mem_import_git_2630c3686f34</td><td>artifact/accepted</td><td>commit 83fe2272b9c6</td><td>low_confidence, single_evidence</td><td></td></tr>
+<tr><td>mem_import_git_86e4a6cc6114</td><td>artifact/accepted</td><td>commit 20288d922024</td><td>low_confidence, single_evidence</td><td></td></tr>
+<tr><td>mem_import_git_cd1cafe436ce</td><td>artifact/accepted</td><td>commit 4620cbc4d47b</td><td>low_confidence, single_evidence</td><td></td></tr>
+<tr><td>mem_import_git_811351a6afa9</td><td>artifact/accepted</td><td>commit ba1f75dbb0b0</td><td>low_confidence, single_evidence</td><td></td></tr>
+<tr><td>mem_import_git_3c28af2e4a26</td><td>artifact/accepted</td><td>commit 225df12a597d</td><td>low_confidence, single_evidence</td><td></td></tr>
+<tr><td>mem_import_git_42719dc1e543</td><td>artifact/accepted</td><td>commit 4ae7ad86f84e</td><td>low_confidence, single_evidence</td><td></td></tr>
+<tr><td>mem_import_git_ca2e188938a4</td><td>artifact/accepted</td><td>commit 68c295cd5696</td><td>low_confidence, single_evidence</td><td></td></tr>
+<tr><td>mem_record_338597cad453</td><td>decision/accepted</td><td>Live scores come from event.sports and state.live/ended</td><td>single_evidence</td><td></td></tr>
+<tr><td>mem_record_71818d195b08</td><td>decision/accepted</td><td>Mentions tag slug is mention-markets</td><td>single_evidence</td><td></td></tr>
+<tr><td>mem_record_997de747a9a7</td><td>decision/accepted</td><td>Profiles and leaderboard use public Data API calls</td><td>single_evidence</td><td></td></tr>
+<tr><td>mem_record_af13455bbef6</td><td>decision/accepted</td><td>Comment replies are flat in listComments</td><td>single_evidence</td><td></td></tr>
+<tr><td>mem_record_5371d46b563c</td><td>decision/accepted</td><td>Combos not built: trading needs RFQ signing</td><td>single_evidence</td><td></td></tr>
+<tr><td>mem_record_e211674118af</td><td>decision/accepted</td><td>USP brand mark and icons</td><td>single_evidence</td><td></td></tr>
+<tr><td>mem_attempt_a9c0901be10b</td><td>experiment/accepted</td><td>attempt usp-docs: docusaurus migration</td><td>conversation_only, single_evidence</td><td></td></tr>
+<tr><td>mem_attempt_b52946c58e56</td><td>experiment/accepted</td><td>attempt usp-docs: docusaurus migration gate</td><td>conversation_only, single_evidence</td><td></td></tr>
+<tr><td>mem_record_3f3e6a78a55e</td><td>decision/accepted</td><td>docs site lives in website/</td><td>single_evidence</td><td></td></tr>
+<tr><td>mem_import_git_9b15fe6adf01</td><td>artifact/accepted</td><td>commit 3363891619eb</td><td>low_confidence, single_evidence</td><td></td></tr>
+<tr><td>mem_attempt_b218e5595a10</td><td>experiment/accepted</td><td>attempt usp-finish: Slice A OSS files, rename</td><td>conversation_only, single_evidence</td><td></td></tr>
+<tr><td>mem_import_git_524a5b9df80d</td><td>artifact/accepted</td><td>commit 70e6bacd86ee</td><td>low_confidence, single_evidence</td><td></td></tr>
+<tr><td>mem_attempt_1c070d370349</td><td>experiment/accepted</td><td>attempt usp-finish: Slice B: 8 blurred screenshots, README rewrite, docs gallery</td><td>conversation_only, single_evidence</td><td></td></tr>
+<tr><td>mem_import_git_ecfb5f46a2c0</td><td>artifact/accepted</td><td>commit f9684e9593a5</td><td>low_confidence, single_evidence</td><td></td></tr>
+<tr><td>mem_import_git_01a2ec5fdd4e</td><td>artifact/accepted</td><td>commit 6c562ef6f215</td><td>low_confidence, single_evidence</td><td></td></tr>
+<tr><td>mem_import_git_ac4d8a65c45a</td><td>artifact/accepted</td><td>commit e38e6d7ee87c</td><td>low_confidence, single_evidence</td><td></td></tr>
+<tr><td>mem_record_e2e7fed3a268</td><td>trap/accepted</td><td>AI prompts must never take the private key in chat</td><td>single_evidence</td><td></td></tr>
+<tr><td>mem_import_git_8b3e76aa858b</td><td>artifact/accepted</td><td>commit cd0ee647ac48</td><td>low_confidence, single_evidence</td><td></td></tr>
+<tr><td>mem_import_git_37141ac62870</td><td>artifact/accepted</td><td>commit 8364daee37b5</td><td>low_confidence, single_evidence</td><td></td></tr>
+<tr><td>mem_attempt_0ec76da4b7b3</td><td>experiment/accepted</td><td>attempt usp-finish: release publish</td><td>conversation_only, single_evidence</td><td></td></tr>
+<tr><td>mem_handoff_8bd8b0c34c6a</td><td>handoff/accepted</td><td>session handoff</td><td>conversation_only, single_evidence</td><td></td></tr>
+<tr><td>mem_attempt_509caad37637</td><td>experiment/accepted</td><td>attempt usp-polish: docs polish slice</td><td>conversation_only, single_evidence</td><td></td></tr>
+<tr><td>mem_import_git_085fbef26a13</td><td>artifact/accepted</td><td>commit fca3d4f186bb</td><td>low_confidence, single_evidence</td><td></td></tr>
+<tr><td>mem_record_ed4ffa99d703</td><td>decision/accepted</td><td>Screenshots use demo data via a temporary service worker, never blur</td><td>single_evidence</td><td></td></tr>
+<tr><td>mem_attempt_0be2099db6b6</td><td>experiment/accepted</td><td>attempt usp-polish: social-launch polish round 1</td><td>conversation_only, single_evidence</td><td></td></tr>
+<tr><td>mem_record_2fc9b2dd604f</td><td>trap/accepted</td><td>Polymarket /value is positions only, not positions plus cash</td><td>single_evidence</td><td></td></tr>
+<tr><td>mem_attempt_4cedf99da847</td><td>experiment/accepted</td><td>attempt usp-polish: opus launch review + fixes</td><td>conversation_only, single_evidence</td><td></td></tr>
+<tr><td>mem_import_git_5ade1be8eb2b</td><td>artifact/accepted</td><td>commit 9ea3e912f8e2</td><td>low_confidence, single_evidence</td><td></td></tr>
+<tr><td>mem_attempt_0e9191835d84</td><td>experiment/accepted</td><td>attempt usp-polish: app bug fixes</td><td>conversation_only, single_evidence</td><td></td></tr>
+<tr><td>mem_import_git_060fa749135e</td><td>artifact/accepted</td><td>commit 8c0d1a9b21c5</td><td>low_confidence, single_evidence</td><td></td></tr>
+<tr><td>mem_record_5db4e2228cc2</td><td>decision/accepted</td><td>Host/Origin guard lives in src/proxy.ts (Next 16), not middleware.ts</td><td>single_evidence</td><td></td></tr>
+<tr><td>mem_record_004c82c28426</td><td>decision/accepted</td><td>Key-mode demo screenshots use a throwaway random key plus the demo service worker</td><td>single_evidence</td><td></td></tr>
+<tr><td>mem_record_016e21880e15</td><td>trap/accepted</td><td>Client bundle scan forbids the string POLYMARKET_PRIVATE_KEY in any client code</td><td>single_evidence</td><td></td></tr>
+<tr><td>mem_attempt_7927ff804b18</td><td>experiment/accepted</td><td>attempt usp-polish: docs guides slice</td><td>conversation_only, single_evidence</td><td></td></tr>
+<tr><td>mem_import_git_bf5e00bfea6e</td><td>artifact/accepted</td><td>commit 4507cb56c0d5</td><td>low_confidence, single_evidence</td><td></td></tr>
+<tr><td>mem_import_git_bd344288e56e</td><td>artifact/accepted</td><td>commit 16f4ed369833</td><td>low_confidence, single_evidence</td><td></td></tr>
+<tr><td>mem_import_git_db89208630ac</td><td>artifact/accepted</td><td>commit 25066bbaa5cb</td><td>low_confidence, single_evidence</td><td></td></tr>
+<tr><td>mem_attempt_5cff020dd23b</td><td>experiment/accepted</td><td>attempt usp-polish: launch polish round 2</td><td>conversation_only, single_evidence</td><td></td></tr>
+<tr><td>mem_import_git_1b1b47696167</td><td>artifact/accepted</td><td>commit b1f5801d3bc2</td><td>low_confidence, single_evidence</td><td></td></tr>
+<tr><td>mem_import_git_e3ed583b87ba</td><td>artifact/accepted</td><td>commit e9eb38f6eaad</td><td>low_confidence, single_evidence</td><td></td></tr>
+<tr><td>mem_stage_95fd592e1918</td><td>state/accepted</td><td>project stage</td><td>conversation_only, single_evidence</td><td></td></tr>
 </tbody></table></div>
 </section>
 <section aria-labelledby="freshness"><h2 id="freshness">Evidence freshness</h2>
-<p>0 of 22 current record(s) may be stale (0 escalated to a human). 0 never verified; 0 due for re-verification. Last check: 2026-12-21T21:45:06Z.</p>
-<p class="empty">No possibly stale records.</p>
+<p>4 of 72 current record(s) may be stale (4 escalated to a human). 0 never verified; 0 due for re-verification. Last check: 2026-12-22T21:45:05Z.</p>
+<div class="scroll"><table><thead><tr><th scope="col">Record</th><th scope="col">Kind</th><th scope="col">Subject</th><th scope="col">Since</th><th scope="col">Why</th></tr></thead><tbody>
+<tr><td>mem_record_a6daba2b1fca</td><td>decision/accepted</td><td>Recurring-market comments live on the Series thread</td><td>2026-12-22T21:45:05Z</td><td>AI reviewer (claude-cli:opus) says insufficient with confidence 0.92</td></tr>
+<tr><td>mem_record_3644d6ce4c31</td><td>decision/accepted</td><td>Node env proxy verified for geo egress</td><td>2026-12-22T21:45:05Z</td><td>AI reviewer (claude-cli:opus) says insufficient with confidence 0.65</td></tr>
+<tr><td>mem_record_ec550ee1bb35</td><td>decision/accepted</td><td>project main goal is geo access</td><td>2026-12-22T21:45:05Z</td><td>possibly stale: evidence contradicted: 1 contradicted: evidence 0 (file): the cited file no longer exists; reviewed by agent, so it is escalated to a human instead of retired</td></tr>
+<tr><td>mem_record_3f3e6a78a55e</td><td>decision/accepted</td><td>docs site lives in website/</td><td>2026-12-22T21:45:05Z</td><td>AI reviewer (claude-cli:opus) says insufficient with confidence 0.65</td></tr>
+</tbody></table></div>
 </section>
 <section aria-labelledby="compaction"><h2 id="compaction">Compaction</h2>
-<p>0 record(s) in 0 group(s) have been inactive since 2026-06-24T21:45:06Z or earlier (180 days).</p>
+<p>0 record(s) in 0 group(s) have been inactive since 2026-06-25T21:45:05Z or earlier (180 days).</p>
 </section>
 </main>
 </body>
