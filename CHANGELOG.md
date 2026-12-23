@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Change: the event page chart no longer repeats the Yes/No switch (use the one on the trade ticket, now shown without a wallet too), and "Selected outcome / All outcomes" sits inside the chart card.
+- Fix: the build no longer warns that the automation store traces the whole project.
+- Docs: event page screenshots updated.
 - Docs: roadmap lists two planned features, AI analysis and a live news and data aggregator.
 - Docs: Deposit, Withdraw and Enable trading guides gain step-by-step instructions and screenshots.
 - Docs: removed the site-wide footer; the disclaimer stays on its own page and in the README.
