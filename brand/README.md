@@ -9,6 +9,7 @@ wherever you have an allowed connection. It reuses the app's own palette so it s
 | `mark-square.svg` | Full-bleed tile for platforms that mask icons themselves (`apple-icon.png`). |
 | `hero.svg` / `hero.png` | GitHub social preview, `opengraph-image.png` (1280×640). |
 | `readme-hero.png` | README banner: the promo video's opening slide (1920×1080). Regenerate with `brand/video/promo.py --hero`. |
+| `social-preview.png` | The promo video's closing slide without the fine print (1280×640), for GitHub's social preview setting. Regenerate with `brand/video/promo.py --social`. |
 | `mark-512.png` | Avatars, docs logo, posts. |
 
 Regenerate every raster file after editing an SVG: `npm run brand`. Text in `hero.svg` uses Inter,

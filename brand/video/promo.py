@@ -8,6 +8,7 @@ Pipeline (repo root; the Kokoro venv has Pillow, numpy, scipy, soundfile):
   $PY -I brand/video/promo.py      # frames + mix -> out/usp-promo-16x9.mp4 (-14 LUFS)
   $PY -I brand/video/promo.py --stills   # contact sheet only
   $PY -I brand/video/promo.py --hero     # opening slide -> brand/readme-hero.png (README image)
+  $PY -I brand/video/promo.py --social   # closing slide, no fine print -> brand/social-preview.png
 
 Every visual beat is keyed to a phrase mark, so on-screen items appear as the word is spoken.
 Screens play inside a drawn laptop. Each shot is one screen with one eased push-in, then the camera
@@ -622,6 +623,37 @@ def s_close(f, t, mk, dur):
         centred(f, text_sprite(line, "regular", 26, FAINT, max_w=1800), 940 + i * 36, t, 0.6)
 
 
+def social_preview() -> Image.Image:
+    """Closing slide as a 1280x640 still: no fine print, centred on what is visible, not on text boxes."""
+    h = W // 2
+    top = (H - h) // 2
+    frame = base(0)
+    frame.alpha_composite(vignette())
+    frame = frame.crop((0, top, W, top + h))
+
+    def visible(img: Image.Image) -> Image.Image:
+        return img.crop(img.getchannel("A").getbbox())
+
+    # The mark's outermost ring is background-coloured, so trim it before measuring.
+    tile, rim = mark(170, 1.0), 5
+    label = visible(text_sprite(REPO_URL, "monobold", 40, INK, max_w=1800))
+    url = pill(REPO_URL, "monobold", 40, MINT, MINT, pad=40).copy()  # mint on mint: the empty pill
+    url.alpha_composite(label, ((url.width - label.width) // 2, (url.height - label.height) // 2))
+    parts = [
+        tile.crop((rim, rim, tile.width - rim, tile.height - rim)),
+        text_sprite("Unstoppable Poly", "bold", 120, TEXT, max_w=1800),
+        text_sprite("Open source  ·  MIT licensed  ·  Self-hosted", "medium", 44, MUTED, max_w=1800),
+        url,
+    ]
+    parts = [visible(p) for p in parts]
+    gap = 52
+    y = (h - sum(p.height for p in parts) - gap * (len(parts) - 1)) // 2
+    for p in parts:
+        frame.alpha_composite(p, ((W - p.width) // 2, y))
+        y += p.height + gap
+    return frame.convert("RGB").resize((1280, 640), Image.Resampling.LANCZOS)
+
+
 SCENES = {
     "v01-hook": (s_hook, False),
     "v02-intro": (s_intro, False),
@@ -709,6 +741,11 @@ def main() -> int:
         hero = ROOT / "brand" / "readme-hero.png"
         frame_at(hook["start"] + hook["duration"] - 0.4).save(hero, optimize=True)  # fully drawn, before the fade
         print(hero)
+        return 0
+    if "--social" in sys.argv:
+        out = ROOT / "brand" / "social-preview.png"
+        social_preview().save(out, optimize=True)
+        print(out)
         return 0
     if "--stills" in sys.argv:
         picks = []
