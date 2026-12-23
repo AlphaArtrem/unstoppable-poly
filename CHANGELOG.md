@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Docs: roadmap lists two planned features, AI analysis and a live news and data aggregator.
 - Docs: Deposit, Withdraw and Enable trading guides gain step-by-step instructions and screenshots.
 - Docs: removed the site-wide footer; the disclaimer stays on its own page and in the README.
 
