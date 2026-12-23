@@ -1,0 +1,195 @@
+{
+  "id": "usp-x-promo",
+  "size": [
+    1080,
+    1080
+  ],
+  "fps": 30,
+  "scenes": [
+    {
+      "id": "title",
+      "type": "title",
+      "seconds": 3.6,
+      "heading": "Unstoppable Poly",
+      "lines": [
+        "Reach prediction markets from anywhere."
+      ],
+      "foot": "Self-hosted Polymarket terminal · open source · MIT",
+      "claims": [
+        "C1",
+        "C2"
+      ]
+    },
+    {
+      "id": "nothing-to-stop",
+      "type": "points",
+      "seconds": 4.4,
+      "kicker": "WHY UNSTOPPABLE",
+      "items": [
+        "No hosted service.",
+        "No telemetry.",
+        "You run it."
+      ],
+      "sub": "On your laptop, or on a server you pick.",
+      "claims": [
+        "C3",
+        "C4"
+      ]
+    },
+    {
+      "id": "no-gate",
+      "type": "statement",
+      "seconds": 4.6,
+      "kicker": "NO COUNTRY GATE",
+      "heading": "The app never blocks you by country.",
+      "lines": [
+        "Buy and Sell are always offered.",
+        "Polymarket's CLOB only sees the IP that connects to it."
+      ],
+      "claims": [
+        "C5",
+        "C6"
+      ]
+    },
+    {
+      "id": "api-open",
+      "type": "chips",
+      "seconds": 4.6,
+      "kicker": "WEBSITE BLOCKED ≠ API BLOCKED",
+      "heading": "Site blocked in your country? The API may be open.",
+      "chips": [
+        "Ireland",
+        "Japan",
+        "Netherlands",
+        "South Korea"
+      ],
+      "sub": "USP calls the API directly: works out of the box there.",
+      "claims": [
+        "C7"
+      ]
+    },
+    {
+      "id": "vps",
+      "type": "rows",
+      "seconds": 4.8,
+      "kicker": "RUN IT 24/7",
+      "heading": "A server in an API-open region costs almost nothing.",
+      "rows": [
+        [
+          "Oracle Cloud Always Free",
+          "$0"
+        ],
+        [
+          "Vultr, with IPv4",
+          "$3.50/mo"
+        ],
+        [
+          "AWS Lightsail, Ireland",
+          "$5/mo"
+        ]
+      ],
+      "foot": "Approximate prices, checked Dec 2026",
+      "claims": [
+        "C8"
+      ]
+    },
+    {
+      "id": "screen-browse",
+      "type": "screen",
+      "seconds": 3.2,
+      "heading": "Live markets, charts and search",
+      "image": "website/static/img/screenshots/home.png",
+      "focus": [
+        18,
+        172,
+        960,
+        440
+      ],
+      "claims": [
+        "C9"
+      ]
+    },
+    {
+      "id": "screen-trade",
+      "type": "screen",
+      "seconds": 3.2,
+      "heading": "Live order book + trade ticket",
+      "image": "website/static/img/screenshots/event.png",
+      "focus": [
+        978,
+        212,
+        1262,
+        665
+      ],
+      "claims": [
+        "C10"
+      ]
+    },
+    {
+      "id": "screen-automation",
+      "type": "screen",
+      "seconds": 3.2,
+      "heading": "TP/SL and TWAP automation",
+      "image": "website/static/img/screenshots/automate-twap.png",
+      "focus": [
+        978,
+        370,
+        1262,
+        785
+      ],
+      "claims": [
+        "C11"
+      ]
+    },
+    {
+      "id": "screen-portfolio",
+      "type": "screen",
+      "seconds": 3.2,
+      "heading": "Portfolio, P&L and CSV export",
+      "image": "website/static/img/screenshots/portfolio.png",
+      "focus": [
+        330,
+        172,
+        950,
+        290
+      ],
+      "claims": [
+        "C12"
+      ]
+    },
+    {
+      "id": "keys",
+      "type": "points",
+      "seconds": 4.6,
+      "kicker": "YOUR KEYS, YOUR MACHINE",
+      "items": [
+        "Browser wallet, or a key only your local server reads.",
+        "Bound to 127.0.0.1.",
+        "Every order needs your click."
+      ],
+      "sub": "Open source, MIT licensed.",
+      "claims": [
+        "C13",
+        "C14",
+        "C15",
+        "C2"
+      ]
+    },
+    {
+      "id": "close",
+      "type": "closing",
+      "seconds": 5.0,
+      "heading": "Unstoppable Poly",
+      "lines": [
+        "github.com/AlphaArtrem/unstoppable-poly"
+      ],
+      "fine": [
+        "Independent; not affiliated with or endorsed by Polymarket. Trades real money: use at your own risk.",
+        "VPN, proxy or VPS use is your call: check Polymarket's terms. Not for sanctioned jurisdictions."
+      ],
+      "claims": [
+        "C16"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,146 @@
+{
+  "voice": "af_heart",
+  "speed": 1.08,
+  "lexicon": {
+    "Unstoppable Poly": "Unstoppable Polly",
+    "TWAP": "[TWAP](/tˈiwɑp/)",
+    "CSV": "C S V",
+    "MIT": "M I T"
+  },
+  "scenes": [
+    {
+      "id": "v01-hook",
+      "text": "Prediction markets. From anywhere.",
+      "claims": [
+        "C1"
+      ],
+      "marks": [
+        "Prediction markets",
+        "From anywhere"
+      ]
+    },
+    {
+      "id": "v02-intro",
+      "text": "Meet Unstoppable Poly: a Polymarket trading terminal you run yourself.",
+      "claims": [
+        "C2",
+        "C3"
+      ],
+      "marks": [
+        "Unstoppable Poly",
+        "a Polymarket trading terminal"
+      ]
+    },
+    {
+      "id": "v03-unstoppable",
+      "text": "No hosted service. No telemetry. And no country gate inside the app. Polymarket's order book only sees the connection you trade from.",
+      "claims": [
+        "C3",
+        "C5",
+        "C6"
+      ],
+      "marks": [
+        "No hosted service",
+        "No telemetry",
+        "no country gate",
+        "Polymarket's order book"
+      ]
+    },
+    {
+      "id": "v04-access",
+      "text": "Where the website is blocked but the API is open, like Ireland, Japan, the Netherlands or South Korea, it just works. Need it running 24/7? Use a small server in an API-open region, from zero to five dollars a month.",
+      "claims": [
+        "C7",
+        "C8"
+      ],
+      "captions": [
+        "Where the website is blocked but the API is open,",
+        "like Ireland, Japan, the Netherlands or South Korea,",
+        "it just works.",
+        "Need it running 24/7?",
+        "Use a small server in an API-open region,",
+        "from zero to five dollars a month."
+      ],
+      "marks": [
+        "Ireland",
+        "Japan",
+        "the Netherlands",
+        "South Korea",
+        "it just works",
+        "Need it running",
+        "zero",
+        "five dollars"
+      ]
+    },
+    {
+      "id": "v05-trade",
+      "text": "Everything you need to trade: live markets and search, charts, a live order book, limit and market orders, your portfolio, deposits and withdrawals.",
+      "claims": [
+        "C9",
+        "C10",
+        "C12",
+        "C17"
+      ],
+      "marks": [
+        "live markets",
+        "charts",
+        "live order book",
+        "limit and market orders",
+        "portfolio",
+        "deposits"
+      ]
+    },
+    {
+      "id": "v06-pro",
+      "text": "Plus pro tools: TWAP, take-profit and stop-loss, price alerts, and CSV export.",
+      "claims": [
+        "C11",
+        "C18"
+      ],
+      "marks": [
+        "TWAP",
+        "take-profit",
+        "price alerts",
+        "CSV export"
+      ]
+    },
+    {
+      "id": "v07-soon",
+      "text": "Coming soon: AI market analysis, and a live news and data aggregator, to help you make better predictions.",
+      "claims": [
+        "C19"
+      ],
+      "marks": [
+        "AI market analysis",
+        "live news",
+        "to help you"
+      ]
+    },
+    {
+      "id": "v08-keys",
+      "text": "Your keys stay with you. It only listens on your own machine. And every order needs your click.",
+      "claims": [
+        "C13",
+        "C14",
+        "C15"
+      ],
+      "marks": [
+        "Your keys",
+        "It only listens",
+        "every order"
+      ]
+    },
+    {
+      "id": "v09-close",
+      "text": "Unstoppable Poly. Open source, MIT licensed. Find it on GitHub.",
+      "claims": [
+        "C2"
+      ],
+      "marks": [
+        "Unstoppable Poly",
+        "Open source",
+        "GitHub"
+      ]
+    }
+  ]
+}
