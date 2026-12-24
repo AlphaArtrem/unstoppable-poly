@@ -128,6 +128,12 @@ function Connected({ refreshToken, refresh }: { refreshToken: number; refresh: (
           <DepositButton />
           <WithdrawButton />
         </div>
+        {/* Touch layout only; it reloads the whole page's data, so it sits with the title, not the tabs. */}
+        <button type="button" className={styles.headRefresh} aria-label="Refresh" onClick={refresh}>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M20 11a8 8 0 1 0-2.3 5.7M20 5v6h-6" />
+          </svg>
+        </button>
       </div>
       <EnableTrading status={approvals.data} onChanged={() => setApprovalsToken((n) => n + 1)} />
       <RedeemBanner positions={positions.data} onRedeemed={refresh} />
@@ -144,7 +150,7 @@ function Connected({ refreshToken, refresh }: { refreshToken: number; refresh: (
           <div className={styles.actions}>
             {tab === "Open orders" && <CancelAllOrders refreshToken={refreshToken} onDone={refresh} />}
             <ExportCsvButton key={tab} kind={EXPORT_KIND[tab]} />
-            <button type="button" className="chip" onClick={refresh}>
+            <button type="button" className={`chip ${styles.barRefresh}`} onClick={refresh}>
               Refresh
             </button>
           </div>

@@ -31,5 +31,8 @@
   .tabs { flex-wrap: nowrap; gap: 20px; overflow-x: auto; scrollbar-width: none; }
   .tab { flex: none; font-size: 14px; }
   .tools { flex: none; margin-left: 0; }
+  /* Cancel all matches the scope pill beside it; the pseudo-element keeps a 44px touch area. */
+  .tools > button[type="button"] { position: relative; min-height: 30px !important; font-size: 12px; }
+  .tools > button[type="button"]::after { content: ""; position: absolute; inset: -8px 0; }
   .sub { font-size: 12px; }
 }

@@ -17,7 +17,7 @@ button, top right) on every page, and on Portfolio. For price alerts see
 ## Export a CSV
 
 1. Open `/portfolio` and pick a tab.
-2. Click **Export CSV**.
+2. Click **Export CSV** (on a phone, the download icon at the end of the tabs).
 
 It downloads every row of that tab (up to 2,000) as `polymarket-<tab>-<date>.csv`. Values are raw
 (prices as decimals, times in ISO-8601 UTC); cells that start like a spreadsheet formula get a

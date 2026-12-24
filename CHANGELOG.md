@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Change: on phones the Portfolio summary shows two cards per row, Refresh sits beside the page title and Export CSV is the download icon at the end of the tabs; "Cancel all" on a market page matches the pill beside it.
+- Change: on phones the market header shows the event title, a full-width outcome picker, the price beside the time left and end date, and all figures in one row.
 - New: touch layout for phones and upright tablets (900 px and narrower): bottom navigation bar, Buy Yes / Buy No always in reach on a market page, the ticket and outcome list as bottom sheets, tables as cards, full-width dialogs and larger touch targets. See the "On a phone" page.
 - Change: an event opens on its highest-priced outcome that still takes orders, instead of one that already resolved; "All outcomes" charts open outcomes first for the same reason.
 - Fix: single-market events no longer show a blank outcome name.
