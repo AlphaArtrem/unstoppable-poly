@@ -28,7 +28,7 @@ Chromium-family browser (set `PROMO_BROWSER` if it is not found).
 ```bash
 npm run build
 node brand/promo/capture.mjs   # app screens -> brand/promo/tiles/ (not committed)
-node brand/promo/render.mjs    # promo.html -> .github/assets/
+node brand/promo/render.mjs    # promo.html -> .github/assets/ (add names, e.g. "hero mobile", to render only those)
 npm run brand                  # copies the hero to the app and docs link previews
 ```
 

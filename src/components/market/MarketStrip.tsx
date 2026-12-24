@@ -63,8 +63,9 @@ function Countdown({ endDate }: { endDate: string | null }) {
   const now = useSyncExternalStore(subscribeTick, tickNow, () => null);
   const c = now === null ? null : countdown(endDate, now);
   if (!c || c.days > 60) return null;
+  // The touch layout shows only the first letter of the unit ("08d").
   const cell = (v: number, l: string) => (
-    <span className={styles.cd}><b className="num">{String(v).padStart(2, "0")}</b><i>{l}</i></span>
+    <span className={styles.cd}><b className="num">{String(v).padStart(2, "0")}</b><i>{l[0]}<span>{l.slice(1)}</span></i></span>
   );
   return <div className={styles.countdown} aria-label="Time left">{cell(c.days, "Day")}{cell(c.hrs, "Hrs")}{cell(c.mins, "Mins")}</div>;
 }
@@ -96,6 +97,7 @@ export function StripActions({ event, market, outcome }: Pick<Props, "event" | "
 export function MarketStrip({ event, market, outcome, isNo, extra = null, canPick = true, onPickOutcome }: Props) {
   // Prefer a top-level category ("Crypto") over a niche tag ("Solana") for the breadcrumb.
   const crumbTag = extra?.tags.find((t) => CATEGORIES.some((c) => c.slug === t.slug)) ?? extra?.tags[0];
+  const endDate = market?.endDate ?? event.endDate;
   return (
     <header className={styles.strip} aria-label="Market">
       <div className={styles.identity}>
@@ -105,13 +107,13 @@ export function MarketStrip({ event, market, outcome, isNo, extra = null, canPic
         ) : (
           <div className={styles.tile} aria-hidden="true">{initials(event.title)}</div>
         )}
-        <div style={{ minWidth: 0 }}>
+        <div className={styles.names}>
           <h1 className={styles.crumbs}>
             <Link href="/">Markets</Link>
             {crumbTag ? <> / <Link href={`/?tag=${encodeURIComponent(crumbTag.slug)}`}>{crumbTag.label}</Link></> : null}
-            {" / "}<span>{event.title}</span>
+            <span className={styles.crumbSep}> / </span><span className={styles.eventTitle}>{event.title}</span>
           </h1>
-          <button type="button" className={styles.selectedName} onClick={onPickOutcome} disabled={!canPick} aria-label={canPick ? `Choose outcome, now ${market?.title ?? "none"}` : undefined}>
+          <button type="button" className={styles.selectedName} data-repeats-title={!canPick && market?.title === event.title ? "true" : undefined} onClick={onPickOutcome} disabled={!canPick} aria-label={canPick ? `Choose outcome, now ${market?.title ?? "none"}` : undefined}>
             {market ? market.title : "Select an outcome"}
             {canPick ? <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#93A0AD" strokeWidth="2.4" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg> : null}
           </button>
@@ -136,12 +138,16 @@ export function MarketStrip({ event, market, outcome, isNo, extra = null, canPic
             <dd className={`num ${styles.statValue}`}>{usd(extra.liquidity)}</dd>
           </div>
         ) : null}
-        <div className={styles.stat}>
+        <div className={`${styles.stat} ${styles.endsStat}`}>
           <dt className={styles.statLabel}>Ends</dt>
-          <dd className={`num ${styles.statValue}`}>{shortDate(market?.endDate ?? event.endDate)}</dd>
+          <dd className={`num ${styles.statValue}`}>{shortDate(endDate)}</dd>
         </div>
       </dl>
-      <Countdown endDate={market?.endDate ?? event.endDate} />
+      <div className={styles.timing}>
+        <Countdown endDate={endDate} />
+        {/* Touch layout only, in place of the Ends stat. */}
+        <span className={styles.endsOn}>Ends <span className="num">{shortDate(endDate)}</span></span>
+      </div>
     </header>
   );
 }

@@ -4,6 +4,7 @@
 .subtitle { margin: 4px 0 0; color: var(--muted); }
 .subtitle .addr { font-family: var(--font-num); color: var(--c-secondary); }
 .headActions { display: flex; gap: 8px; flex-wrap: wrap; }
+.headRefresh { display: none; }
 
 /* Not-connected (wallet mode) empty card. */
 .connectCard { padding: 40px 24px; display: flex; flex-direction: column; align-items: center; gap: 14px; text-align: center; }
@@ -135,16 +136,27 @@
 .doneIcon { width: 44px; height: 44px; border-radius: 50%; background: var(--yes-bg); border: 1px solid var(--yes-border); color: var(--c-mint); display: grid; place-items: center; }
 
 @media (max-width: 900px) {
+  .head { position: relative; }
+  .head > :first-child { padding-right: 56px; }
+  .headRefresh { position: absolute; top: 4px; right: 0; display: grid; place-items: center; width: 44px; padding: 0; color: var(--c-secondary); background: var(--surface-2); border: 1px solid var(--border-strong); border-radius: 10px; cursor: pointer; }
   .headActions { width: 100%; }
   .headActions > :global(.btn) { flex: 1; }
   .summary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .summary > :first-child { grid-column: 1 / -1; }
-  .summary > :not(:first-child) .cardValue { font-size: 20px; }
+  .summary .cardValue { font-size: 20px; line-height: 26px; margin-top: 6px; }
+  /* The arrow is taller than the label; keep this card level with its neighbour. */
+  .cardLinkHead > :last-child { margin: -4px 0; }
   .card { padding: 14px; }
-  .bar { padding: 0; }
-  .tabs { width: 100%; flex-wrap: nowrap; gap: 20px; padding: 0 14px; overflow-x: auto; scrollbar-width: none; border-bottom: 1px solid var(--border); }
+  /* Tabs scroll beside a fixed export icon; Cancel all and the export status take a row only when present. */
+  .bar { padding: 0; gap: 0; }
+  .tabs { flex: 1 1 0; min-width: 0; flex-wrap: nowrap; gap: 20px; padding: 0 14px; overflow-x: auto; scrollbar-width: none; }
   .tab { flex: none; font-size: 14px; }
-  .actions { width: 100%; margin: 0; padding: 0 14px 8px; }
+  .actions { display: contents; }
+  .actions > * { order: 2; flex: 1 1 100%; margin: 0 14px 10px; }
+  .actions > button { margin-top: 10px; border-radius: 10px; }
+  .actions > .exportBtn { order: 1; flex: none; width: 48px; margin: 0; padding: 0; justify-content: center; background: transparent; border: 0; border-left: 1px solid var(--border); border-radius: 0; }
+  .exportBtn .chipIcon { width: 18px; height: 18px; margin: 0; }
+  .exportLabel { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .actions > .barRefresh { display: none; }
   .emptyRow { text-align: center !important; }
   .more > button { width: 100%; }
   .bannerText { flex-basis: 220px; }
@@ -152,5 +164,6 @@
   .dlgActions > :global(.btn) { flex: 1; }
 }
 @media (max-width: 380px) {
-  .summary { grid-template-columns: minmax(0, 1fr); }
+  .summary > .card { padding: 12px; }
+  .summary .cardValue { font-size: 17px; }
 }

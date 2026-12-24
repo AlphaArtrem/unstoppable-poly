@@ -7,6 +7,7 @@
 .strip { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 32px; padding: 6px 4px 14px; border-bottom: 1px solid #1a2027; min-width: 0; }
 .identity { display: flex; align-items: center; gap: 12px; min-width: 0; }
 .tile { width: 40px; height: 40px; border-radius: 10px; flex: none; object-fit: cover; display: grid; place-items: center; background: #1b2a12; color: #9bd64b; font-weight: 700; border: 0; }
+.names { min-width: 0; }
 .crumbs { margin: 0; font-size: 12px; color: #93a0ad; overflow-wrap: anywhere; font-weight: 400; line-height: 1.4; }
 .crumbs a { color: #93a0ad; text-decoration: none; }
 .crumbs a:hover { color: #c7d0d9; }
@@ -87,24 +88,45 @@
 .cd { display: flex; flex-direction: column; align-items: center; gap: 2px; }
 .cd b { font-size: 22px; font-weight: 600; color: var(--text); line-height: 1; letter-spacing: 0.02em; }
 .cd i { font-style: normal; font-size: 9px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+/* Desktop: the countdown is a plain strip item; no empty box when there is none. */
+.timing { display: contents; }
+.endsOn { display: none; }
 .selectedName:disabled { cursor: default; }
 .bookTabs { display: none; }
 
 /* Touch layout: name, price, chart, book, then everything else; ticket and outcomes are sheets (Sheet.tsx). */
 @media (max-width: 900px) {
-  .strip { gap: 10px 8px; padding: 0 0 4px; border-bottom: 0; }
-  .identity { flex: 1 1 100%; align-items: flex-start; }
-  .identity > div { flex: 1; }
-  .crumbs { font-size: 13px; }
+  /* Four rows: icon and title, outcome picker, price beside time left, stats. */
+  .strip { gap: 10px 16px; padding: 0; border-bottom: 0; align-items: flex-start; }
+  .identity { flex: 1 1 100%; display: grid; grid-template-columns: 44px minmax(0, 1fr); align-items: start; gap: 10px 12px; }
+  .names { display: contents; }
+  .tile { width: 44px; height: 44px; }
+  .crumbs { font-size: 13px; line-height: 18px; }
   .crumbs a { display: inline-block; padding: 12px 0; margin: -12px 0; }
-  .selectedName { width: 100%; font-size: 18px; justify-content: space-between; }
-  .selectedName:not(:disabled) { margin-top: 6px; padding: 0 12px; background: var(--surface-1); border: 1px solid var(--border-strong); border-radius: 10px; }
-  .bigPrice { font-size: 34px; }
-  .countdown { margin-left: auto; }
-  .cd i { font-size: 11px; }
-  /* After the countdown, which fits beside the price; every figure stays visible. */
-  .stats { order: 1; flex: 1 1 100%; display: grid; grid-template-columns: repeat(auto-fit, minmax(100px, 1fr)); gap: 8px 12px; }
-  .stat { flex: none; }
+  .crumbSep { display: none; }
+  .crumbs .eventTitle { display: block; margin-top: 2px; font-size: 17px; line-height: 22px; font-weight: 600; color: var(--text); }
+  .selectedName { grid-column: 1 / -1; width: 100%; font-size: 17px; justify-content: space-between; }
+  /* A single-question event is already named by its title. */
+  .selectedName[data-repeats-title] { display: none; }
+  .selectedName:not(:disabled) { padding: 0 14px; background: var(--surface-1); border: 1px solid var(--border-strong); border-radius: 10px; }
+
+  /* Both sides are a 34px line over a 20px line, so prices and dates share baselines. */
+  .priceBlock { flex: 1 1 0; flex-wrap: wrap; gap: 4px 8px; }
+  .bigPrice { font-size: 34px; line-height: 34px; }
+  .change { flex-basis: 100%; font-size: 14px; line-height: 20px; white-space: nowrap; }
+  .timing { flex: none; margin-left: auto; display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
+  .countdown { margin: 0; gap: 8px; }
+  .cd { flex-direction: row; align-items: baseline; gap: 1px; }
+  .cd b { font-size: 22px; line-height: 34px; letter-spacing: 0; }
+  .cd i { font-size: 14px; letter-spacing: 0; text-transform: lowercase; }
+  .cd i span { display: none; }
+  .endsOn { display: block; font-size: 13px; line-height: 20px; color: var(--muted); }
+  .endsOn:only-child { line-height: 38px; }
+
+  /* One row: first figure on the left edge, last on the right edge. */
+  .stats { order: 1; flex: 1 1 100%; flex-wrap: nowrap; justify-content: space-between; gap: 8px; padding: 8px 0; border: solid var(--border); border-width: 1px 0; }
+  .endsStat { display: none; }
+  .stat:nth-last-child(2):not(:first-child) { text-align: right; }
   .statLabel, .colHead, .groupHead { font-size: 12px; letter-spacing: 0; text-transform: none; }
   .actions { width: 100%; margin: 0; }
   .actions > * { flex: 1 1 0; }
